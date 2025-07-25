@@ -3,6 +3,7 @@ from app import app, db
 from models import DivinationSession
 from iching_service import IChingService
 from openai_service import OpenAIService
+from utils import format_interpretation
 import uuid
 import logging
 
@@ -55,7 +56,7 @@ def divination():
                                  primary_hexagram=primary_hexagram,
                                  moving_lines=moving_lines,
                                  related_hexagram=related_hexagram,
-                                 interpretation=interpretation)
+                                 interpretation=format_interpretation(interpretation))
                                  
         except Exception as e:
             logging.error(f"Error in divination: {str(e)}")

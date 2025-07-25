@@ -52,6 +52,15 @@ class IChingService:
             related_number = self._lines_to_number(related_lines)
             related_hexagram = self.get_hexagram_by_number(related_number)
         
+        # Add the actual generated lines to the hexagram data
+        primary_hexagram['generated_lines'] = lines
+        if related_hexagram:
+            related_lines = lines.copy()
+            for i, moving in enumerate(moving_lines):
+                if moving:
+                    related_lines[i] = 1 - related_lines[i]  # Flip the line
+            related_hexagram['generated_lines'] = related_lines
+        
         return {
             'primary': primary_hexagram,
             'moving_lines': moving_lines,
