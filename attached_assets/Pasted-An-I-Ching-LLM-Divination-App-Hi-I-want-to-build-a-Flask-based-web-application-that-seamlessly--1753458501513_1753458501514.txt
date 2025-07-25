@@ -1,0 +1,29 @@
+An I Ching & LLM Divination App
+
+ Hi, I want to build a Flask-based web application that seamlessly integrates the ancient wisdom of the I Ching with the analytical power of Large Language Models (LLMs), aiming to create a unique and deeply insightful divination tool.
+
+Core Features & User Experience:
+ * Intuitive User Input: Users will input a specific question or area of inquiry into a clean, modern interface.
+ * Hexagram Generation:
+   * The app will simulate I Ching divination, generating a hexagram (six lines, derived from two trigrams).
+   * Users will have options for generation: a truly random method (e.g., simulating coin tosses or yarrow stalks for authenticity) or a seeded method for reproducibility in testing.
+ * Visual & Textual Display:
+   * The generated hexagram will be clearly displayed with its visual representation (lines, moving lines if applicable).
+   * Its name (Chinese and English, e.g., "Qian - The Creative") and corresponding lines will be presented.
+ * LLM-Powered Interpretation Engine:
+   * This is the heart of the app. The user's question, the generated hexagram, and any moving lines will be sent to an LLM API (e.g., OpenAI, Anthropic, Gemini).
+   * The LLM will generate a personalized, nuanced interpretation that skillfully blends:
+     * Traditional I Ching wisdom: References to classic texts, judgments, images, and line statements.
+     * Contextual relevance: Tailored advice, insights, and reflections directly applicable to the user's specific question.
+     * Modern language and sensibility: Ensuring the interpretation is accessible and actionable for contemporary users.
+ * Interactive Exploration:
+   * Users will easily be able to explore changing lines and understand how they transform into a related or 'future' hexagram.
+   * The app will provide interpretations for both the primary and related hexagrams.
+ * Educational Component: Built-in tooltips, informational pop-ups, or a dedicated "About the I Ching" section will help new users understand the basics of hexagrams, trigrams, Yin/Yang, and the I Ching's philosophical underpinnings.
+ * Responsive & Modern UI: Developed with Bootstrap 5 for a mobile-first, elegant, and user-friendly experience across devices.
+ * Session Management & History: Users' divination sessions (questions and results) will be stored locally (e.g., using browser storage or a simple file-based approach for initial versions) to allow them to review their history.
+Technical Considerations & Potential Enhancements:
+ * API Integration: Clear definition of how to securely call and parse responses from the chosen LLM API.
+ * Database (Future): While not critical for the initial MVP, consider a lightweight database (e.g., SQLite) for persistent user history and potentially custom interpretations.
+ * Scalability (Longer Term): Think about how to handle increased user load and API quotas.
+My Goal: To create an insightful, user-friendly, and educational platform that bridges ancient wisdom with cutting-edge AI, offering a unique tool for introspection and guidance."
