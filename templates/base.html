@@ -107,6 +107,12 @@
     <script>
         feather.replace();
         
+        // Global debug function for button clicks
+        function debugClick(buttonId) {
+            console.log(`Button clicked: ${buttonId} at ${new Date().toLocaleTimeString()}`);
+            return true; // Allow normal navigation
+        }
+        
         // Add debugging for navigation issues
         document.addEventListener('DOMContentLoaded', function() {
             console.log('Base template loaded');
@@ -129,6 +135,26 @@
                 navbarToggler.addEventListener('click', function(e) {
                     console.log('Navbar toggle clicked');
                 });
+            }
+            
+            // Test hero buttons specifically
+            const heroStartBtn = document.getElementById('heroStartBtn');
+            const heroAboutBtn = document.getElementById('heroAboutBtn');
+            const ctaStartBtn = document.getElementById('ctaStartBtn');
+            
+            if (heroStartBtn) {
+                console.log('Hero start button found:', heroStartBtn.href);
+                heroStartBtn.addEventListener('click', function(e) {
+                    console.log('Hero start button clicked - should navigate to:', this.href);
+                });
+            }
+            
+            if (heroAboutBtn) {
+                console.log('Hero about button found:', heroAboutBtn.href);
+            }
+            
+            if (ctaStartBtn) {
+                console.log('CTA start button found:', ctaStartBtn.href);
             }
         });
     </script>

@@ -13,11 +13,11 @@
                     to provide personalized guidance for your life's questions.
                 </p>
                 <div class="d-flex flex-column flex-sm-row gap-3">
-                    <a href="{{ url_for('divination') }}" class="btn btn-light btn-lg px-4">
+                    <a href="{{ url_for('divination') }}" class="btn btn-light btn-lg px-4" id="heroStartBtn" onclick="debugClick('hero-start-btn')">
                         <i data-feather="search" class="me-2"></i>
                         Start Your Divination
                     </a>
-                    <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4" id="heroAboutBtn" onclick="debugClick('hero-about-btn')">
                         <i data-feather="book-open" class="me-2"></i>
                         Learn About I Ching
                     </a>
@@ -150,7 +150,7 @@
                 Start your journey of self-discovery with the ancient wisdom of the I Ching, 
                 enhanced by xAI's Grok for deeper insights.
             </p>
-            <a href="{{ url_for('divination') }}" class="btn btn-primary btn-lg px-5">
+            <a href="{{ url_for('divination') }}" class="btn btn-primary btn-lg px-5" id="ctaStartBtn" onclick="debugClick('cta-start-btn')">
                 <i data-feather="compass" class="me-2"></i>
                 Begin Your Divination
             </a>
