@@ -99,3 +99,8 @@ def get_hexagram_info(number):
         return jsonify(hexagram)
     except ValueError as e:
         return jsonify({'error': str(e)}), 404
+
+@app.route('/debug')
+def debug():
+    """Debug page for testing functionality"""
+    return render_template('debug.html')
