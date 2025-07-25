@@ -110,3 +110,20 @@ def debug():
 def mobile_debug():
     """Mobile-friendly debug page for navigation testing"""
     return render_template('mobile_debug.html')
+
+@app.route('/validate-hexagrams')
+def validate_hexagrams():
+    """Comprehensive hexagram validation endpoint"""
+    from hexagram_validator import HexagramValidator
+    
+    validator = HexagramValidator()
+    
+    # Run comprehensive validation
+    all_passed = validator.comprehensive_validation()
+    
+    # Debug a single hexagram for detailed analysis
+    debug_result = validator.debug_single_hexagram("Validation test hexagram")
+    
+    return render_template('validation_results.html', 
+                         all_passed=all_passed, 
+                         debug_result=debug_result)

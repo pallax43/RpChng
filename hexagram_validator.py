@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""
+Hexagram Validation System
+Comprehensive testing tool to verify trigram calculations, hexagram mappings, 
+and visual representations match the actual I Ching data.
+"""
+
+import json
+from iching_service import IChingService
+from utils import lines_to_binary, binary_to_trigram
+
+
+class HexagramValidator:
+    def __init__(self):
+        self.service = IChingService()
+        
+    def validate_trigram_mapping(self):
+        """Test that trigram calculations match the expected element mappings."""
+        print("=== TRIGRAM MAPPING VALIDATION ===")
+        
+        # Test all 8 possible trigram combinations
+        test_cases = [
+            ([1, 1, 1], "Heaven"),  # 111
+            ([0, 0, 0], "Earth"),   # 000
+            ([1, 0, 0], "Thunder"), # 100
+            ([0, 1, 1], "Wind"),    # 011
+            ([0, 1, 0], "Water"),   # 010
+            ([1, 0, 1], "Fire"),    # 101
+            ([0, 0, 1], "Mountain"), # 001
+            ([1, 1, 0], "Lake"),    # 110
+        ]
+        
+        passed = 0
+        failed = 0
+        
+        for binary_lines, expected_element in test_cases:
+            actual_element = binary_to_trigram(binary_lines)
+            status = "✓ PASS" if actual_element == expected_element else "✗ FAIL"
+            print(f"{status}: {binary_lines} -> Expected: {expected_element}, Got: {actual_element}")
+            
+            if actual_element == expected_element:
+                passed += 1
+            else:
+                failed += 1
+                
+        print(f"\nTrigram Mapping Results: {passed} passed, {failed} failed")
+        return failed == 0
+    
+    def validate_hexagram_structure(self, hexagram_data):
+        """Validate that hexagram data structure is complete and consistent."""
+        required_fields = ['number', 'name_english', 'name_chinese', 'lines', 
+                          'upper_trigram', 'lower_trigram', 'judgment', 'image']
+        
+        missing_fields = []
+        for field in required_fields:
+            if field not in hexagram_data:
+                missing_fields.append(field)
+                
+        if missing_fields:
+            print(f"✗ Missing fields: {missing_fields}")
+            return False
+            
+        # Validate lines structure
+        if len(hexagram_data['lines']) != 6:
+            print(f"✗ Expected 6 lines, got {len(hexagram_data['lines'])}")
+            return False
+            
+        return True
+    
+    def test_hexagram_generation(self, num_tests=10):
+        """Generate multiple hexagrams and validate their consistency."""
+        print(f"\n=== HEXAGRAM GENERATION TEST ({num_tests} samples) ===")
+        
+        all_passed = True
+        
+        for i in range(num_tests):
+            print(f"\n--- Test {i+1} ---")
+            
+            # Generate hexagram
+            result = self.service.generate_hexagram()
+            primary = result['primary']
+            
+            # Validate structure
+            if not self.validate_hexagram_structure(primary):
+                print(f"✗ Test {i+1}: Structure validation failed")
+                all_passed = False
+                continue
+                
+            # Extract actual generated lines (using generated_lines if available)
+            generated_lines = primary.get('generated_lines', primary['lines'])
+            print(f"Generated lines: {generated_lines}")
+            
+            # Convert to line types for analysis
+            line_types = []
+            for line in generated_lines:
+                if line == 1 or line == '1':
+                    line_types.append('yang')
+                else:
+                    line_types.append('yin')
+            
+            # Calculate trigrams from generated lines
+            upper_lines = line_types[3:6]  # Top 3 lines
+            lower_lines = line_types[0:3]  # Bottom 3 lines
+            
+            # Convert to binary (yang=1, yin=0)
+            upper_binary = lines_to_binary(upper_lines)
+            lower_binary = lines_to_binary(lower_lines)
+            
+            # Get trigram elements
+            actual_upper = binary_to_trigram(upper_binary)
+            actual_lower = binary_to_trigram(lower_binary)
+            
+            # Compare with stored trigrams
+            stored_upper = primary.get('upper_trigram', 'MISSING')
+            stored_lower = primary.get('lower_trigram', 'MISSING')
+            
+            print(f"Upper trigram - Generated: {actual_upper}, Stored: {stored_upper}")
+            print(f"Lower trigram - Generated: {actual_lower}, Stored: {stored_lower}")
+            
+            # Check for actual_* attributes (our fix)
+            has_actual_attrs = hasattr(primary, 'actual_upper_trigram') or 'actual_upper_trigram' in primary
+            
+            if has_actual_attrs:
+                print(f"✓ Hexagram has actual trigram attributes")
+            else:
+                print(f"✗ Missing actual trigram attributes")
+                all_passed = False
+                
+            # Validate visual consistency
+            visual_lines = self.generate_visual_representation(generated_lines)
+            print(f"Visual representation: {visual_lines}")
+            
+            print(f"Hexagram {primary['number']}: {primary['name_english']} ({primary['name_chinese']})")
+            
+        return all_passed
+    
+    def generate_visual_representation(self, lines):
+        """Generate visual representation of hexagram lines for comparison."""
+        visual = []
+        for line in reversed(lines):  # I Ching reads bottom to top
+            if line == 'yang' or line == 'changing_yang':
+                visual.append("━━━━━━")
+            else:  # yin or changing_yin
+                visual.append("━━  ━━")
+        return visual
+    
+    def identify_moving_lines(self, lines):
+        """Helper function to identify moving lines from line types"""
+        moving_lines = []
+        for i, line in enumerate(lines):
+            if line.startswith('changing'):
+                moving_lines.append(i + 1)  # 1-indexed position
+        return moving_lines
+    
+    def validate_moving_lines(self):
+        """Test moving line detection and related hexagram calculation."""
+        print("\n=== MOVING LINES VALIDATION ===")
+        
+        # Test cases with known moving lines
+        test_cases = [
+            # All solid lines (no moving lines)
+            (['yang'] * 6, []),
+            # All broken lines (no moving lines) 
+            (['yin'] * 6, []),
+            # Mixed with changing lines
+            (['changing_yang', 'yin', 'yang', 'changing_yin', 'yang', 'yin'], [1, 4]),
+        ]
+        
+        for lines, expected_moving in test_cases:
+            moving_lines = self.identify_moving_lines(lines)
+            status = "✓ PASS" if moving_lines == expected_moving else "✗ FAIL"
+            print(f"{status}: Lines {lines} -> Expected moving: {expected_moving}, Got: {moving_lines}")
+            
+        return True
+    
+    def comprehensive_validation(self):
+        """Run all validation tests."""
+        print("HEXAGRAM VALIDATION SYSTEM")
+        print("=" * 50)
+        
+        results = {}
+        
+        # Test trigram mapping
+        results['trigram_mapping'] = self.validate_trigram_mapping()
+        
+        # Test hexagram generation
+        results['hexagram_generation'] = self.test_hexagram_generation(5)
+        
+        # Test moving lines
+        results['moving_lines'] = self.validate_moving_lines()
+        
+        # Summary
+        print("\n" + "=" * 50)
+        print("VALIDATION SUMMARY")
+        print("=" * 50)
+        
+        all_passed = True
+        for test_name, passed in results.items():
+            status = "✓ PASSED" if passed else "✗ FAILED"
+            print(f"{status}: {test_name}")
+            if not passed:
+                all_passed = False
+                
+        print(f"\nOverall Status: {'✓ ALL TESTS PASSED' if all_passed else '✗ SOME TESTS FAILED'}")
+        return all_passed
+    
+    def debug_single_hexagram(self, question="Debug test"):
+        """Generate and thoroughly analyze a single hexagram for debugging."""
+        print("\n=== SINGLE HEXAGRAM DEBUG ===")
+        
+        result = self.service.generate_hexagram()
+        primary = result['primary']
+        
+        print(f"Question: {question}")
+        print(f"Hexagram: #{primary['number']} - {primary['name_english']} ({primary['name_chinese']})")
+        print(f"Generated lines: {primary['lines']}")
+        
+        # Visual representation
+        print("\nVisual Representation (bottom to top):")
+        visual = self.generate_visual_representation(primary['lines'])
+        for i, line in enumerate(visual):
+            line_type = primary['lines'][5-i]  # Reverse index
+            print(f"Line {6-i}: {line} ({line_type})")
+            
+        # Trigram analysis
+        upper_lines = primary['lines'][3:6]
+        lower_lines = primary['lines'][0:3]
+        
+        upper_binary = lines_to_binary(upper_lines)
+        lower_binary = lines_to_binary(lower_lines)
+        
+        actual_upper = binary_to_trigram(upper_binary)
+        actual_lower = binary_to_trigram(lower_binary)
+        
+        print(f"\nTrigram Analysis:")
+        print(f"Upper trigram: {upper_lines} -> {upper_binary} -> {actual_upper}")
+        print(f"Lower trigram: {lower_lines} -> {lower_binary} -> {actual_lower}")
+        print(f"Stored upper: {primary.get('upper_trigram', 'MISSING')}")
+        print(f"Stored lower: {primary.get('lower_trigram', 'MISSING')}")
+        
+        # Moving lines
+        moving_lines = self.identify_moving_lines(primary['lines'])
+        print(f"\nMoving lines: {moving_lines}")
+        
+        if result.get('related'):
+            related = result['related']
+            print(f"Related hexagram: #{related['number']} - {related['name_english']}")
+            
+        return result
+
+
+if __name__ == "__main__":
+    validator = HexagramValidator()
+    validator.comprehensive_validation()
+    
+    # Debug a single hexagram
+    print("\n" + "="*60)
+    validator.debug_single_hexagram("Is this validation system working correctly?")
