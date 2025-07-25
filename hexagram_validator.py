@@ -142,10 +142,16 @@ class HexagramValidator:
     def generate_visual_representation(self, lines):
         """Generate visual representation of hexagram lines for comparison."""
         visual = []
-        for line in reversed(lines):  # I Ching reads bottom to top
-            if line == 'yang' or line == 'changing_yang':
+        # Convert lines to proper format if needed
+        if isinstance(lines, str):
+            line_values = [int(c) for c in lines]
+        else:
+            line_values = lines
+            
+        for line in reversed(line_values):  # I Ching reads bottom to top
+            if line == 1 or line == '1':  # Yang line
                 visual.append("━━━━━━")
-            else:  # yin or changing_yin
+            else:  # Yin line
                 visual.append("━━  ━━")
         return visual
     
@@ -223,8 +229,14 @@ class HexagramValidator:
         # Visual representation
         print("\nVisual Representation (bottom to top):")
         visual = self.generate_visual_representation(primary['lines'])
+        if isinstance(primary['lines'], str):
+            line_values = [int(c) for c in primary['lines']]
+        else:
+            line_values = primary['lines']
+            
         for i, line in enumerate(visual):
-            line_type = primary['lines'][5-i]  # Reverse index
+            line_value = line_values[5-i]  # Reverse index for bottom-to-top display
+            line_type = "yang" if line_value == 1 else "yin"
             print(f"Line {6-i}: {line} ({line_type})")
             
         # Trigram analysis

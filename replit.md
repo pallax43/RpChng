@@ -94,3 +94,16 @@ Preferred communication style: Simple, everyday language.
 - Hot reloading through Flask's built-in development server
 
 The application is designed to be easily deployable on platforms like Replit, Heroku, or similar PaaS providers with minimal configuration requirements.
+
+## Recent Changes: Latest modifications with dates
+
+### 2025-07-25: Data Integrity Fixes
+- **Fixed Critical Trigram Issue**: Discovered and corrected that JSON hexagram data has upper/lower trigrams reversed from standard I Ching calculations
+- **Updated Trigram Calculations**: System now calculates trigrams directly from generated lines, overriding incorrect stored values
+- **Enhanced Validation System**: `/validate-hexagrams` now clearly shows calculated vs stored trigram values, highlighting discrepancies
+- **Visual Representation Fixes**: Corrected hexagram line display to properly show yang/yin patterns matching generated lines
+
+### Earlier Changes:
+- Fixed unresponsive "Start your divination" button by resolving CSS z-index conflict in hero section
+- Created comprehensive hexagram validation system at `/validate-hexagrams` 
+- Built mobile-friendly debugging interface at `/mobile-debug` for testing navigation without browser console

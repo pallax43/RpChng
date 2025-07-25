@@ -121,8 +121,32 @@ def validate_hexagrams():
     # Run comprehensive validation
     all_passed = validator.comprehensive_validation()
     
-    # Debug a single hexagram for detailed analysis
-    debug_result = validator.debug_single_hexagram("Validation test hexagram")
+    # Generate a debug hexagram for display with correct trigram calculations
+    result = validator.service.generate_hexagram()
+    primary = result['primary']
+    
+    # Calculate the correct trigrams from the generated lines
+    if isinstance(primary['lines'], str):
+        line_values = [int(c) for c in primary['lines']]
+    else:
+        line_values = primary['lines']
+        
+    upper_lines = line_values[3:6]  # Lines 4-6
+    lower_lines = line_values[0:3]  # Lines 1-3
+    
+    trigram_map = {
+        '111': 'Heaven', '000': 'Earth', '100': 'Thunder', '010': 'Water',
+        '001': 'Mountain', '011': 'Wind', '101': 'Fire', '110': 'Lake'
+    }
+    
+    upper_binary = ''.join(str(x) for x in upper_lines)
+    lower_binary = ''.join(str(x) for x in lower_lines)
+    
+    # Override with correctly calculated trigrams
+    primary['actual_upper_trigram'] = trigram_map.get(upper_binary, 'Unknown')
+    primary['actual_lower_trigram'] = trigram_map.get(lower_binary, 'Unknown')
+    
+    debug_result = {'primary': primary, 'related': result.get('related')}
     
     return render_template('validation_results.html', 
                          all_passed=all_passed, 
