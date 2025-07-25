@@ -9,9 +9,18 @@ class IChingService:
     
     def _load_hexagrams(self) -> Dict:
         """Load hexagram data from JSON file"""
-        json_path = os.path.join(os.path.dirname(__file__), 'data', 'hexagrams.json')
-        with open(json_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        # Try to load corrected data first, fall back to original
+        corrected_path = os.path.join(os.path.dirname(__file__), 'data', 'hexagrams_corrected.json')
+        original_path = os.path.join(os.path.dirname(__file__), 'data', 'hexagrams.json')
+        
+        if os.path.exists(corrected_path):
+            print("INFO: Loading corrected hexagram data")
+            with open(corrected_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        else:
+            print("INFO: Loading original hexagram data")
+            with open(original_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
     
     def generate_hexagram(self) -> Dict:
         """Generate a hexagram using coin toss simulation"""
@@ -41,6 +50,8 @@ class IChingService:
         primary_number = self._lines_to_number(lines)
         primary_hexagram = self.get_hexagram_by_number(primary_number)
         
+        # Removed debug logging for production
+        
         # Calculate related hexagram if there are moving lines
         related_hexagram = None
         if sum(moving_lines) > 0:
@@ -65,9 +76,9 @@ class IChingService:
         upper_trigram_info = self.get_trigram_info(upper_trigram_lines)
         lower_trigram_info = self.get_trigram_info(lower_trigram_lines)
         
-        # Override with correctly calculated trigrams (ignore potentially incorrect JSON data)
-        primary_hexagram['actual_upper_trigram'] = upper_trigram_info['element']  # Standard I Ching upper
-        primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']  # Standard I Ching lower
+        # Add calculated trigrams (should now match corrected JSON data)
+        primary_hexagram['actual_upper_trigram'] = upper_trigram_info['element']
+        primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']
         
         if related_hexagram:
             related_lines = lines.copy()
@@ -83,9 +94,9 @@ class IChingService:
             rel_upper_trigram_info = self.get_trigram_info(rel_upper_trigram_lines)
             rel_lower_trigram_info = self.get_trigram_info(rel_lower_trigram_lines)
             
-            # Override with correctly calculated trigrams (ignore potentially incorrect JSON data)
-            related_hexagram['actual_upper_trigram'] = rel_upper_trigram_info['element']  # Standard I Ching upper
-            related_hexagram['actual_lower_trigram'] = rel_lower_trigram_info['element']  # Standard I Ching lower
+            # Add calculated trigrams for related hexagram
+            related_hexagram['actual_upper_trigram'] = rel_upper_trigram_info['element']
+            related_hexagram['actual_lower_trigram'] = rel_lower_trigram_info['element']
         
         return {
             'primary': primary_hexagram,

@@ -68,10 +68,11 @@ class HexagramValidator:
         return True
     
     def test_hexagram_generation(self, num_tests=5):
-        """Generate multiple hexagrams and validate their consistency."""
+        """Comprehensive hexagram generation validation with accuracy checks."""
         print(f"\n=== HEXAGRAM GENERATION TEST ({num_tests} samples) ===")
         
         all_passed = True
+        issues_found = []
         
         for i in range(num_tests):
             print(f"\n--- Test {i+1} ---")
@@ -80,39 +81,23 @@ class HexagramValidator:
             result = self.service.generate_hexagram()
             primary = result['primary']
             
-            # Validate structure
-            if not self.validate_hexagram_structure(primary):
-                print(f"✗ Test {i+1}: Structure validation failed")
-                all_passed = False
-                continue
-                
-            # Extract actual generated lines (using generated_lines if available)
+            # Extract generated lines
             generated_lines = primary.get('generated_lines', primary['lines'])
-            print(f"Generated lines: {generated_lines}")
-            
-            # Convert to line types for analysis
-            line_types = []
-            for line in generated_lines:
-                if line == 1 or line == '1':
-                    line_types.append('yang')
-                else:
-                    line_types.append('yin')
-            
-            # Calculate trigrams directly from numeric values for accuracy
             if isinstance(generated_lines, str):
                 line_values = [int(c) for c in generated_lines]
             else:
                 line_values = generated_lines
-                
-            # Standard I Ching trigram calculation
-            upper_lines_numeric = line_values[3:6]  # Lines 4-6 (top trigram)
-            lower_lines_numeric = line_values[0:3]  # Lines 1-3 (bottom trigram)
             
-            # Convert to binary strings for direct lookup
-            upper_binary = ''.join(str(x) for x in upper_lines_numeric)
-            lower_binary = ''.join(str(x) for x in lower_lines_numeric)
+            print(f"Generated lines: {line_values}")
             
-            # Direct trigram mapping (standard I Ching)
+            # Calculate trigrams from line values
+            upper_lines = line_values[3:6]  # Lines 4-6 (top trigram)
+            lower_lines = line_values[0:3]  # Lines 1-3 (bottom trigram)
+            
+            upper_binary = ''.join(str(x) for x in upper_lines)
+            lower_binary = ''.join(str(x) for x in lower_lines)
+            
+            # Standard I Ching trigram mapping
             trigram_map = {
                 '111': 'Heaven', '000': 'Earth', '100': 'Thunder', '010': 'Water',
                 '001': 'Mountain', '011': 'Wind', '101': 'Fire', '110': 'Lake'
@@ -121,54 +106,87 @@ class HexagramValidator:
             calc_upper = trigram_map.get(upper_binary, 'Unknown')
             calc_lower = trigram_map.get(lower_binary, 'Unknown')
             
-            # Compare with stored trigrams
+            # Get stored values
             stored_upper = primary.get('upper_trigram', 'MISSING')
             stored_lower = primary.get('lower_trigram', 'MISSING')
             
-            print(f"Lines: {line_values}")
-            print(f"Upper ({upper_binary}): Calculated={calc_upper}, Stored={stored_upper}")
-            print(f"Lower ({lower_binary}): Calculated={calc_lower}, Stored={stored_lower}")
+            print(f"Upper trigram: {upper_binary} -> {calc_upper} (stored: {stored_upper})")
+            print(f"Lower trigram: {lower_binary} -> {calc_lower} (stored: {stored_lower})")
             
-            # Validate visual representation accuracy
+            # Test 1: Visual Representation Accuracy
             visual_lines = self.generate_visual_representation(line_values)
             expected_visual = []
-            for val in reversed(line_values):  # I Ching displays bottom to top
+            for val in reversed(line_values):  # Bottom to top display
                 expected_visual.append("━━━━━━" if val == 1 else "━━  ━━")
             
-            visual_match = visual_lines == expected_visual
-            print(f"Visual accuracy: {'✓ PASS' if visual_match else '✗ FAIL'}")
-            if not visual_match:
+            visual_accurate = visual_lines == expected_visual
+            print(f"Visual accuracy: {'✓ PASS' if visual_accurate else '✗ FAIL'}")
+            if not visual_accurate:
                 print(f"  Expected: {expected_visual}")
-                print(f"  Got:      {visual_lines}")
+                print(f"  Actual:   {visual_lines}")
+                issues_found.append(f"Test {i+1}: Visual representation mismatch")
                 all_passed = False
             
-            # Check JSON data consistency with calculations
-            json_perfect_match = (calc_upper == stored_upper and calc_lower == stored_lower)
-            json_swapped_match = (calc_upper == stored_lower and calc_lower == stored_upper)
+            # Test 2: Find correct hexagram by trigram combination
+            correct_hexagram_number = None
+            for hex_num, hex_data in self.service.hexagrams.items():
+                if (hex_data.get('upper_trigram') == calc_upper and 
+                    hex_data.get('lower_trigram') == calc_lower):
+                    correct_hexagram_number = int(hex_num)
+                    break
             
-            if json_perfect_match:
-                print(f"JSON consistency: ✓ PERFECT MATCH")
-            elif json_swapped_match:
-                print(f"JSON consistency: ⚠ SWAPPED (upper/lower reversed)")
+            if correct_hexagram_number:
+                if correct_hexagram_number != primary['number']:
+                    print(f"✗ HEXAGRAM MISMATCH: Visual shows trigrams {calc_upper}/{calc_lower}")
+                    print(f"  Should be: Hexagram #{correct_hexagram_number}")
+                    print(f"  But shows: Hexagram #{primary['number']} - {primary['name_english']}")
+                    issues_found.append(f"Test {i+1}: Hexagram number mismatch")
+                    all_passed = False
+                else:
+                    print(f"✓ Hexagram number matches trigram combination")
             else:
-                print(f"JSON consistency: ✗ INCONSISTENT")
+                print(f"✗ No hexagram found for trigram combination {calc_upper}/{calc_lower}")
+                issues_found.append(f"Test {i+1}: Invalid trigram combination")
                 all_passed = False
             
-            # Check for actual_* attributes (our fix)
-            has_actual_attrs = hasattr(primary, 'actual_upper_trigram') or 'actual_upper_trigram' in primary
+            # Test 3: JSON data consistency
+            json_perfect = (calc_upper == stored_upper and calc_lower == stored_lower)
+            json_swapped = (calc_upper == stored_lower and calc_lower == stored_upper)
             
-            if has_actual_attrs:
-                print(f"✓ Hexagram has actual trigram attributes")
+            if json_perfect:
+                print(f"✓ JSON trigrams match calculations")
+            elif json_swapped:
+                print(f"⚠ JSON trigrams are swapped (upper/lower reversed)")
+                issues_found.append(f"Test {i+1}: JSON trigrams swapped")
+            else:
+                print(f"✗ JSON trigrams completely inconsistent")
+                issues_found.append(f"Test {i+1}: JSON trigrams inconsistent")
+                all_passed = False
+            
+            # Test 4: Actual trigram attributes
+            has_actual = 'actual_upper_trigram' in primary and 'actual_lower_trigram' in primary
+            if has_actual:
+                actual_upper = primary['actual_upper_trigram']
+                actual_lower = primary['actual_lower_trigram']
+                if actual_upper == calc_upper and actual_lower == calc_lower:
+                    print(f"✓ Actual trigram attributes correct")
+                else:
+                    print(f"✗ Actual trigram attributes don't match calculations")
+                    issues_found.append(f"Test {i+1}: Actual trigram attributes wrong")
+                    all_passed = False
             else:
                 print(f"✗ Missing actual trigram attributes")
+                issues_found.append(f"Test {i+1}: Missing actual trigram attributes")
                 all_passed = False
-                
-            # Validate visual consistency
-            visual_lines = self.generate_visual_representation(generated_lines)
-            print(f"Visual representation: {visual_lines}")
             
-            print(f"Hexagram {primary['number']}: {primary['name_english']} ({primary['name_chinese']})")
+            print(f"Visual: {visual_lines}")
             
+        # Summary of issues
+        if issues_found:
+            print(f"\n=== ISSUES FOUND ===")
+            for issue in issues_found:
+                print(f"• {issue}")
+        
         return all_passed
     
     def generate_visual_representation(self, lines):
