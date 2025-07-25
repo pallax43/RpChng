@@ -85,7 +85,10 @@
                                                 <h6>Upper Trigram</h6>
                                                 <strong>{{ debug_result.primary.actual_upper_trigram or debug_result.primary.upper_trigram }}</strong>
                                                 <small class="d-block text-muted">
-                                                    Lines {{ debug_result.primary.lines[3:6] }}
+                                                    Calc: {{ debug_result.primary.actual_upper_trigram }}
+                                                    {% if debug_result.primary.actual_upper_trigram != debug_result.primary.upper_trigram %}
+                                                    <br>JSON: {{ debug_result.primary.upper_trigram }}
+                                                    {% endif %}
                                                 </small>
                                             </div>
                                         </div>
@@ -96,7 +99,10 @@
                                                 <h6>Lower Trigram</h6>
                                                 <strong>{{ debug_result.primary.actual_lower_trigram or debug_result.primary.lower_trigram }}</strong>
                                                 <small class="d-block text-muted">
-                                                    Lines {{ debug_result.primary.lines[0:3] }}
+                                                    Calc: {{ debug_result.primary.actual_lower_trigram }}
+                                                    {% if debug_result.primary.actual_lower_trigram != debug_result.primary.lower_trigram %}
+                                                    <br>JSON: {{ debug_result.primary.lower_trigram }}
+                                                    {% endif %}
                                                 </small>
                                             </div>
                                         </div>

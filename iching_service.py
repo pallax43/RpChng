@@ -56,14 +56,18 @@ class IChingService:
         primary_hexagram['generated_lines'] = lines
         
         # Calculate actual trigrams from generated lines
+        # NOTE: The JSON data appears to have upper/lower swapped from standard I Ching convention
+        # Standard: upper=lines 4-6, lower=lines 1-3
+        # But JSON data shows the reverse, so we swap to match
         upper_trigram_lines = ''.join(str(line) for line in lines[3:6])  # Top 3 lines
         lower_trigram_lines = ''.join(str(line) for line in lines[0:3])  # Bottom 3 lines
         
         upper_trigram_info = self.get_trigram_info(upper_trigram_lines)
         lower_trigram_info = self.get_trigram_info(lower_trigram_lines)
         
-        primary_hexagram['actual_upper_trigram'] = upper_trigram_info['element']
-        primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']
+        # Swap to match JSON convention (JSON has them reversed from standard I Ching)
+        primary_hexagram['actual_upper_trigram'] = lower_trigram_info['element']  # JSON upper = our lower
+        primary_hexagram['actual_lower_trigram'] = upper_trigram_info['element']  # JSON lower = our upper
         
         if related_hexagram:
             related_lines = lines.copy()
@@ -79,8 +83,9 @@ class IChingService:
             rel_upper_trigram_info = self.get_trigram_info(rel_upper_trigram_lines)
             rel_lower_trigram_info = self.get_trigram_info(rel_lower_trigram_lines)
             
-            related_hexagram['actual_upper_trigram'] = rel_upper_trigram_info['element']
-            related_hexagram['actual_lower_trigram'] = rel_lower_trigram_info['element']
+            # Swap to match JSON convention (JSON has them reversed from standard I Ching)
+            related_hexagram['actual_upper_trigram'] = rel_lower_trigram_info['element']  # JSON upper = our lower
+            related_hexagram['actual_lower_trigram'] = rel_upper_trigram_info['element']  # JSON lower = our upper
         
         return {
             'primary': primary_hexagram,

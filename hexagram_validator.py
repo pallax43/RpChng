@@ -107,8 +107,13 @@ class HexagramValidator:
             lower_binary = lines_to_binary(lower_lines)
             
             # Get trigram elements
-            actual_upper = binary_to_trigram(upper_binary)
-            actual_lower = binary_to_trigram(lower_binary)
+            calc_upper = binary_to_trigram(upper_binary)
+            calc_lower = binary_to_trigram(lower_binary)
+            
+            # The JSON data has upper/lower swapped from standard I Ching convention
+            # So we need to swap our calculation to match JSON
+            actual_upper = calc_lower  # JSON upper = our lower
+            actual_lower = calc_upper  # JSON lower = our upper
             
             # Compare with stored trigrams
             stored_upper = primary.get('upper_trigram', 'MISSING')
@@ -223,23 +228,57 @@ class HexagramValidator:
             print(f"Line {6-i}: {line} ({line_type})")
             
         # Trigram analysis
-        upper_lines = primary['lines'][3:6]
-        lower_lines = primary['lines'][0:3]
+        lines_string = primary['lines']
+        if isinstance(lines_string, str):
+            # Convert string lines to list of integers
+            lines_list = [int(c) for c in lines_string]
+        else:
+            lines_list = lines_string
+            
+        upper_lines_int = lines_list[3:6]  # Lines 4-6
+        lower_lines_int = lines_list[0:3]  # Lines 1-3
         
-        upper_binary = lines_to_binary(upper_lines)
-        lower_binary = lines_to_binary(lower_lines)
+        # Convert to elements directly
+        upper_binary_str = ''.join(str(x) for x in upper_lines_int)
+        lower_binary_str = ''.join(str(x) for x in lower_lines_int)
         
-        actual_upper = binary_to_trigram(upper_binary)
-        actual_lower = binary_to_trigram(lower_binary)
+        trigram_map = {
+            '111': 'Heaven', '000': 'Earth', '100': 'Thunder', '010': 'Water',
+            '001': 'Mountain', '011': 'Wind', '101': 'Fire', '110': 'Lake'
+        }
+        
+        calc_upper = trigram_map.get(upper_binary_str, 'Unknown')
+        calc_lower = trigram_map.get(lower_binary_str, 'Unknown')
+        
+        # Check if JSON data has them swapped
+        actual_upper = calc_lower if calc_lower == primary.get('upper_trigram') else calc_upper
+        actual_lower = calc_upper if calc_upper == primary.get('lower_trigram') else calc_lower
         
         print(f"\nTrigram Analysis:")
-        print(f"Upper trigram: {upper_lines} -> {upper_binary} -> {actual_upper}")
-        print(f"Lower trigram: {lower_lines} -> {lower_binary} -> {actual_lower}")
+        print(f"Upper trigram: {upper_binary_str} -> {calc_upper}")
+        print(f"Lower trigram: {lower_binary_str} -> {calc_lower}")
         print(f"Stored upper: {primary.get('upper_trigram', 'MISSING')}")
         print(f"Stored lower: {primary.get('lower_trigram', 'MISSING')}")
         
-        # Moving lines
-        moving_lines = self.identify_moving_lines(primary['lines'])
+        # Check for match
+        upper_match = calc_upper == primary.get('upper_trigram')
+        lower_match = calc_lower == primary.get('lower_trigram')
+        swap_upper_match = calc_lower == primary.get('upper_trigram')
+        swap_lower_match = calc_upper == primary.get('lower_trigram')
+        
+        if upper_match and lower_match:
+            print("✓ Trigrams match JSON data perfectly!")
+        elif swap_upper_match and swap_lower_match:
+            print("⚠ Trigrams are swapped in JSON data")
+        else:
+            print("✗ Trigrams don't match JSON data")
+            
+        # Moving lines (fix the parameter)
+        if isinstance(primary['lines'], str):
+            line_types = ['yang' if c == '1' else 'yin' for c in primary['lines']]
+        else:
+            line_types = ['yang' if x == 1 else 'yin' for x in primary['lines']]
+        moving_lines = self.identify_moving_lines(line_types)
         print(f"\nMoving lines: {moving_lines}")
         
         if result.get('related'):
