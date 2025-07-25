@@ -142,11 +142,37 @@ def validate_hexagrams():
     upper_binary = ''.join(str(x) for x in upper_lines)
     lower_binary = ''.join(str(x) for x in lower_lines)
     
-    # Override with correctly calculated trigrams
-    primary['actual_upper_trigram'] = trigram_map.get(upper_binary, 'Unknown')
-    primary['actual_lower_trigram'] = trigram_map.get(lower_binary, 'Unknown')
+    # Calculate correct trigrams
+    calc_upper = trigram_map.get(upper_binary, 'Unknown')
+    calc_lower = trigram_map.get(lower_binary, 'Unknown')
     
-    debug_result = {'primary': primary, 'related': result.get('related')}
+    # Override with correctly calculated trigrams
+    primary['actual_upper_trigram'] = calc_upper
+    primary['actual_lower_trigram'] = calc_lower
+    
+    # Find the correct hexagram number based on calculated trigrams
+    correct_number = validator.service.find_hexagram_by_trigrams(calc_upper, calc_lower)
+    correct_hexagram_data = None
+    hexagram_mismatch = False
+    
+    if correct_number and correct_number != primary['number']:
+        correct_hexagram_data = validator.service.get_hexagram_data(correct_number)
+        hexagram_mismatch = True
+    
+    debug_result = {
+        'primary': primary, 
+        'related': result.get('related'),
+        'calc_upper': calc_upper,
+        'calc_lower': calc_lower,
+        'stored_upper': primary.get('upper_trigram', 'Missing'),
+        'stored_lower': primary.get('lower_trigram', 'Missing'),
+        'correct_number': correct_number,
+        'correct_hexagram_data': correct_hexagram_data,
+        'hexagram_mismatch': hexagram_mismatch,
+        'line_values': line_values,
+        'upper_binary': upper_binary,
+        'lower_binary': lower_binary
+    }
     
     return render_template('validation_results.html', 
                          all_passed=all_passed, 

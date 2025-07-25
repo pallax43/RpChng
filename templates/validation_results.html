@@ -71,9 +71,17 @@
                                     </div>
                                 </div>
                                 
-                                <p><strong>Hexagram:</strong> #{{ debug_result.primary.number }} - {{ debug_result.primary.name_english }}</p>
+                                <p><strong>Displayed Hexagram:</strong> #{{ debug_result.primary.number }} - {{ debug_result.primary.name_english }}</p>
                                 <p><strong>Chinese:</strong> {{ debug_result.primary.name_chinese }}</p>
-                                <p><strong>Lines:</strong> {{ debug_result.primary.lines }}</p>
+                                <p><strong>Lines:</strong> {{ debug_result.line_values }} ({{ debug_result.upper_binary }}|{{ debug_result.lower_binary }})</p>
+                                
+                                {% if debug_result.hexagram_mismatch %}
+                                <div class="alert alert-warning mt-3">
+                                    <strong>⚠ Hexagram Mismatch Detected!</strong><br>
+                                    Based on the visual pattern, this should be:<br>
+                                    <strong>Hexagram #{{ debug_result.correct_number }} - {{ debug_result.correct_hexagram_data.name_english }}</strong>
+                                </div>
+                                {% endif %}
                             </div>
                             
                             <div class="col-md-6">
@@ -83,11 +91,11 @@
                                         <div class="card bg-light">
                                             <div class="card-body text-center">
                                                 <h6>Upper Trigram</h6>
-                                                <strong>{{ debug_result.primary.actual_upper_trigram or debug_result.primary.upper_trigram }}</strong>
+                                                <strong>{{ debug_result.calc_upper }}</strong>
                                                 <small class="d-block text-muted">
-                                                    Calc: {{ debug_result.primary.actual_upper_trigram }}
-                                                    {% if debug_result.primary.actual_upper_trigram != debug_result.primary.upper_trigram %}
-                                                    <br>JSON: {{ debug_result.primary.upper_trigram }}
+                                                    Calc: {{ debug_result.calc_upper }}
+                                                    {% if debug_result.calc_upper != debug_result.stored_upper %}
+                                                    <br>JSON: {{ debug_result.stored_upper }}
                                                     {% endif %}
                                                 </small>
                                             </div>
@@ -97,11 +105,11 @@
                                         <div class="card bg-light">
                                             <div class="card-body text-center">
                                                 <h6>Lower Trigram</h6>
-                                                <strong>{{ debug_result.primary.actual_lower_trigram or debug_result.primary.lower_trigram }}</strong>
+                                                <strong>{{ debug_result.calc_lower }}</strong>
                                                 <small class="d-block text-muted">
-                                                    Calc: {{ debug_result.primary.actual_lower_trigram }}
-                                                    {% if debug_result.primary.actual_lower_trigram != debug_result.primary.lower_trigram %}
-                                                    <br>JSON: {{ debug_result.primary.lower_trigram }}
+                                                    Calc: {{ debug_result.calc_lower }}
+                                                    {% if debug_result.calc_lower != debug_result.stored_lower %}
+                                                    <br>JSON: {{ debug_result.stored_lower }}
                                                     {% endif %}
                                                 </small>
                                             </div>

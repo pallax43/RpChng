@@ -1,7 +1,7 @@
 import json
 import random
 import os
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Optional
 
 class IChingService:
     def __init__(self):
@@ -142,3 +142,17 @@ class IChingService:
         }
         
         return trigram_map.get(trigram_lines, {'name': 'Unknown', 'element': 'Unknown', 'attribute': 'Unknown'})
+    
+    def find_hexagram_by_trigrams(self, upper_trigram: str, lower_trigram: str) -> Optional[int]:
+        """Find hexagram number by upper and lower trigrams"""
+        for number, data in self.hexagrams.items():
+            if (data.get('upper_trigram') == upper_trigram and 
+                data.get('lower_trigram') == lower_trigram):
+                return int(number)
+        return None
+    
+    def get_hexagram_data(self, number: int) -> Optional[Dict]:
+        """Get hexagram data by number"""
+        if number < 1 or number > 64:
+            return None
+        return self.hexagrams.get(str(number))
