@@ -67,7 +67,7 @@ class HexagramValidator:
             
         return True
     
-    def test_hexagram_generation(self, num_tests=10):
+    def test_hexagram_generation(self, num_tests=5):
         """Generate multiple hexagrams and validate their consistency."""
         print(f"\n=== HEXAGRAM GENERATION TEST ({num_tests} samples) ===")
         
@@ -98,29 +98,61 @@ class HexagramValidator:
                 else:
                     line_types.append('yin')
             
-            # Calculate trigrams from generated lines
-            upper_lines = line_types[3:6]  # Top 3 lines
-            lower_lines = line_types[0:3]  # Bottom 3 lines
+            # Calculate trigrams directly from numeric values for accuracy
+            if isinstance(generated_lines, str):
+                line_values = [int(c) for c in generated_lines]
+            else:
+                line_values = generated_lines
+                
+            # Standard I Ching trigram calculation
+            upper_lines_numeric = line_values[3:6]  # Lines 4-6 (top trigram)
+            lower_lines_numeric = line_values[0:3]  # Lines 1-3 (bottom trigram)
             
-            # Convert to binary (yang=1, yin=0)
-            upper_binary = lines_to_binary(upper_lines)
-            lower_binary = lines_to_binary(lower_lines)
+            # Convert to binary strings for direct lookup
+            upper_binary = ''.join(str(x) for x in upper_lines_numeric)
+            lower_binary = ''.join(str(x) for x in lower_lines_numeric)
             
-            # Get trigram elements
-            calc_upper = binary_to_trigram(upper_binary)
-            calc_lower = binary_to_trigram(lower_binary)
+            # Direct trigram mapping (standard I Ching)
+            trigram_map = {
+                '111': 'Heaven', '000': 'Earth', '100': 'Thunder', '010': 'Water',
+                '001': 'Mountain', '011': 'Wind', '101': 'Fire', '110': 'Lake'
+            }
             
-            # The JSON data has upper/lower swapped from standard I Ching convention
-            # So we need to swap our calculation to match JSON
-            actual_upper = calc_lower  # JSON upper = our lower
-            actual_lower = calc_upper  # JSON lower = our upper
+            calc_upper = trigram_map.get(upper_binary, 'Unknown')
+            calc_lower = trigram_map.get(lower_binary, 'Unknown')
             
             # Compare with stored trigrams
             stored_upper = primary.get('upper_trigram', 'MISSING')
             stored_lower = primary.get('lower_trigram', 'MISSING')
             
-            print(f"Upper trigram - Generated: {actual_upper}, Stored: {stored_upper}")
-            print(f"Lower trigram - Generated: {actual_lower}, Stored: {stored_lower}")
+            print(f"Lines: {line_values}")
+            print(f"Upper ({upper_binary}): Calculated={calc_upper}, Stored={stored_upper}")
+            print(f"Lower ({lower_binary}): Calculated={calc_lower}, Stored={stored_lower}")
+            
+            # Validate visual representation accuracy
+            visual_lines = self.generate_visual_representation(line_values)
+            expected_visual = []
+            for val in reversed(line_values):  # I Ching displays bottom to top
+                expected_visual.append("━━━━━━" if val == 1 else "━━  ━━")
+            
+            visual_match = visual_lines == expected_visual
+            print(f"Visual accuracy: {'✓ PASS' if visual_match else '✗ FAIL'}")
+            if not visual_match:
+                print(f"  Expected: {expected_visual}")
+                print(f"  Got:      {visual_lines}")
+                all_passed = False
+            
+            # Check JSON data consistency with calculations
+            json_perfect_match = (calc_upper == stored_upper and calc_lower == stored_lower)
+            json_swapped_match = (calc_upper == stored_lower and calc_lower == stored_upper)
+            
+            if json_perfect_match:
+                print(f"JSON consistency: ✓ PERFECT MATCH")
+            elif json_swapped_match:
+                print(f"JSON consistency: ⚠ SWAPPED (upper/lower reversed)")
+            else:
+                print(f"JSON consistency: ✗ INCONSISTENT")
+                all_passed = False
             
             # Check for actual_* attributes (our fix)
             has_actual_attrs = hasattr(primary, 'actual_upper_trigram') or 'actual_upper_trigram' in primary

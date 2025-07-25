@@ -65,9 +65,9 @@ class IChingService:
         upper_trigram_info = self.get_trigram_info(upper_trigram_lines)
         lower_trigram_info = self.get_trigram_info(lower_trigram_lines)
         
-        # Swap to match JSON convention (JSON has them reversed from standard I Ching)
-        primary_hexagram['actual_upper_trigram'] = lower_trigram_info['element']  # JSON upper = our lower
-        primary_hexagram['actual_lower_trigram'] = upper_trigram_info['element']  # JSON lower = our upper
+        # Override with correctly calculated trigrams (ignore potentially incorrect JSON data)
+        primary_hexagram['actual_upper_trigram'] = upper_trigram_info['element']  # Standard I Ching upper
+        primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']  # Standard I Ching lower
         
         if related_hexagram:
             related_lines = lines.copy()
@@ -83,9 +83,9 @@ class IChingService:
             rel_upper_trigram_info = self.get_trigram_info(rel_upper_trigram_lines)
             rel_lower_trigram_info = self.get_trigram_info(rel_lower_trigram_lines)
             
-            # Swap to match JSON convention (JSON has them reversed from standard I Ching)
-            related_hexagram['actual_upper_trigram'] = rel_lower_trigram_info['element']  # JSON upper = our lower
-            related_hexagram['actual_lower_trigram'] = rel_upper_trigram_info['element']  # JSON lower = our upper
+            # Override with correctly calculated trigrams (ignore potentially incorrect JSON data)
+            related_hexagram['actual_upper_trigram'] = rel_upper_trigram_info['element']  # Standard I Ching upper
+            related_hexagram['actual_lower_trigram'] = rel_lower_trigram_info['element']  # Standard I Ching lower
         
         return {
             'primary': primary_hexagram,
