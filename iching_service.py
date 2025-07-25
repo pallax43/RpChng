@@ -54,12 +54,33 @@ class IChingService:
         
         # Add the actual generated lines to the hexagram data
         primary_hexagram['generated_lines'] = lines
+        
+        # Calculate actual trigrams from generated lines
+        upper_trigram_lines = ''.join(str(line) for line in lines[3:6])  # Top 3 lines
+        lower_trigram_lines = ''.join(str(line) for line in lines[0:3])  # Bottom 3 lines
+        
+        upper_trigram_info = self.get_trigram_info(upper_trigram_lines)
+        lower_trigram_info = self.get_trigram_info(lower_trigram_lines)
+        
+        primary_hexagram['actual_upper_trigram'] = upper_trigram_info['element']
+        primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']
+        
         if related_hexagram:
             related_lines = lines.copy()
             for i, moving in enumerate(moving_lines):
                 if moving:
                     related_lines[i] = 1 - related_lines[i]  # Flip the line
             related_hexagram['generated_lines'] = related_lines
+            
+            # Calculate actual trigrams for related hexagram
+            rel_upper_trigram_lines = ''.join(str(line) for line in related_lines[3:6])
+            rel_lower_trigram_lines = ''.join(str(line) for line in related_lines[0:3])
+            
+            rel_upper_trigram_info = self.get_trigram_info(rel_upper_trigram_lines)
+            rel_lower_trigram_info = self.get_trigram_info(rel_lower_trigram_lines)
+            
+            related_hexagram['actual_upper_trigram'] = rel_upper_trigram_info['element']
+            related_hexagram['actual_lower_trigram'] = rel_lower_trigram_info['element']
         
         return {
             'primary': primary_hexagram,

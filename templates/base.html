@@ -106,6 +106,31 @@
     <!-- Initialize Feather Icons -->
     <script>
         feather.replace();
+        
+        // Add debugging for navigation issues
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Base template loaded');
+            console.log('Bootstrap available:', typeof bootstrap !== 'undefined');
+            console.log('Feather available:', typeof feather !== 'undefined');
+            
+            // Test if navigation links are clickable
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            console.log('Found nav links:', navLinks.length);
+            
+            navLinks.forEach((link, index) => {
+                link.addEventListener('click', function(e) {
+                    console.log(`Nav link ${index} clicked:`, link.href);
+                });
+            });
+            
+            // Test navbar toggle
+            const navbarToggler = document.querySelector('.navbar-toggler');
+            if (navbarToggler) {
+                navbarToggler.addEventListener('click', function(e) {
+                    console.log('Navbar toggle clicked');
+                });
+            }
+        });
     </script>
 </body>
 </html>
