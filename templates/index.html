@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    Ancient Wisdom Meets Modern AI
+                </h1>
+                <p class="lead mb-4">
+                    Discover insights through the timeless wisdom of the I Ching, enhanced by artificial intelligence 
+                    to provide personalized guidance for your life's questions.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3">
+                    <a href="{{ url_for('divination') }}" class="btn btn-light btn-lg px-4">
+                        <i data-feather="search" class="me-2"></i>
+                        Start Your Divination
+                    </a>
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i data-feather="book-open" class="me-2"></i>
+                        Learn About I Ching
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hexagram-preview">
+                    <div class="hexagram-container mb-4">
+                        <div class="hexagram-lines">
+                            <div class="hexagram-line yang"></div>
+                            <div class="hexagram-line yin"></div>
+                            <div class="hexagram-line yang"></div>
+                            <div class="hexagram-line yang"></div>
+                            <div class="hexagram-line yin"></div>
+                            <div class="hexagram-line yang"></div>
+                        </div>
+                    </div>
+                    <p class="text-light">
+                        <em>"The Creative works sublime success, furthering through perseverance."</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Features Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i data-feather="zap"></i>
+                    </div>
+                    <h5 class="card-title">Grok AI Interpretations</h5>
+                    <p class="card-text text-muted">
+                        Receive personalized insights powered by xAI's Grok that blend traditional I Ching wisdom with modern understanding, 
+                        tailored specifically to your question and situation.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3">
+                        <i data-feather="target"></i>
+                    </div>
+                    <h5 class="card-title">Authentic Divination</h5>
+                    <p class="card-text text-muted">
+                        Experience traditional hexagram generation using authentic coin toss simulation, 
+                        complete with moving lines and hexagram transformations.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3">
+                        <i data-feather="book"></i>
+                    </div>
+                    <h5 class="card-title">Educational Journey</h5>
+                    <p class="card-text text-muted">
+                        Learn about the profound philosophy behind the I Ching through interactive tooltips, 
+                        detailed explanations, and comprehensive guides.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">How Your Divination Works</h2>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3">1</div>
+                <h5>Ask Your Question</h5>
+                <p class="text-muted">
+                    Formulate a thoughtful question about your situation, relationship, career, or any area where you seek guidance.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3">2</div>
+                <h5>Generate Hexagram</h5>
+                <p class="text-muted">
+                    Our system simulates the traditional coin toss method to create your unique hexagram and identify any moving lines.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3">3</div>
+                <h5>Grok Analysis</h5>
+                <p class="text-muted">
+                    xAI's Grok analyzes your hexagram in the context of your question, drawing from thousands of years of I Ching wisdom.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-primary text-white rounded-circle mx-auto mb-3">4</div>
+                <h5>Receive Insights</h5>
+                <p class="text-muted">
+                    Get personalized interpretation that bridges ancient wisdom with contemporary understanding and actionable guidance.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="text-center mt-5 pt-5">
+        <div class="bg-light rounded-3 p-5">
+            <h3 class="mb-3">Ready to Explore Your Path?</h3>
+            <p class="text-muted mb-4">
+                Start your journey of self-discovery with the ancient wisdom of the I Ching, 
+                enhanced by xAI's Grok for deeper insights.
+            </p>
+            <a href="{{ url_for('divination') }}" class="btn btn-primary btn-lg px-5">
+                <i data-feather="compass" class="me-2"></i>
+                Begin Your Divination
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

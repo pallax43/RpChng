@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}About the I Ching - Ancient Wisdom Guide{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header Section -->
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-4 mb-3">About the I Ching</h1>
+            <p class="lead text-muted">
+                Discover the ancient Chinese system of divination and philosophy that has guided seekers for over 3,000 years
+            </p>
+        </div>
+    </div>
+
+    <!-- Introduction -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-5">
+                    <h2 class="text-primary mb-4">
+                        <i data-feather="book-open" class="me-3"></i>
+                        The Book of Changes
+                    </h2>
+                    <p>
+                        The I Ching (易經), also known as the Book of Changes, is one of the oldest Chinese classical texts. 
+                        Dating back over 3,000 years, it serves as both an oracle for divination and a book of wisdom 
+                        containing profound philosophical insights about the nature of change and transformation.
+                    </p>
+                    <p>
+                        At its core, the I Ching teaches that change is the fundamental principle of existence. 
+                        Everything in the universe is in constant flux, moving between states of yin (receptive, feminine) 
+                        and yang (active, masculine) energy. By understanding these patterns, we can navigate life's 
+                        challenges with greater wisdom and harmony.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Concepts -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i data-feather="circle" class="me-2"></i>
+                        Yin and Yang
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <div class="yin-symbol mb-2">━━ ━━</div>
+                            <strong>Yin (陰)</strong>
+                            <p class="small text-muted mt-1">
+                                Receptive, feminine, dark, passive, earth, moon, winter
+                            </p>
+                        </div>
+                        <div class="col-6">
+                            <div class="yang-symbol mb-2">━━━━━━</div>
+                            <strong>Yang (陽)</strong>
+                            <p class="small text-muted mt-1">
+                                Active, masculine, light, creative, heaven, sun, summer
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-muted">
+                        These complementary forces represent the fundamental duality in nature. 
+                        All phenomena arise from their interaction and transformation.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i data-feather="triangle" class="me-2"></i>
+                        Trigrams
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <p>
+                        Eight trigrams (bagua 八卦) form the building blocks of hexagrams. 
+                        Each trigram consists of three lines and represents fundamental forces of nature:
+                    </p>
+                    <div class="row small">
+                        <div class="col-6">
+                            <ul class="list-unstyled">
+                                <li><strong>☰ Qian</strong> - Heaven/Creative</li>
+                                <li><strong>☷ Kun</strong> - Earth/Receptive</li>
+                                <li><strong>☳ Zhen</strong> - Thunder/Arousing</li>
+                                <li><strong>☵ Kan</strong> - Water/Abysmal</li>
+                            </ul>
+                        </div>
+                        <div class="col-6">
+                            <ul class="list-unstyled">
+                                <li><strong>☶ Gen</strong> - Mountain/Still</li>
+                                <li><strong>☴ Xun</strong> - Wind/Gentle</li>
+                                <li><strong>☲ Li</strong> - Fire/Clinging</li>
+                                <li><strong>☱ Dui</strong> - Lake/Joyous</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hexagrams -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white text-center">
+                    <h3 class="mb-0">
+                        <i data-feather="hexagon" class="me-2"></i>
+                        The 64 Hexagrams
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <p>
+                                Hexagrams are six-line symbols formed by combining two trigrams. 
+                                The 64 possible combinations represent all possible life situations and their inherent dynamics.
+                            </p>
+                            <h5>Structure of a Hexagram:</h5>
+                            <ul>
+                                <li><strong>Upper Trigram:</strong> Represents the external situation, heaven, or future</li>
+                                <li><strong>Lower Trigram:</strong> Represents the internal situation, earth, or present</li>
+                                <li><strong>Lines:</strong> Read from bottom to top, numbered 1-6</li>
+                                <li><strong>Moving Lines:</strong> Lines that change, creating transformation</li>
+                            </ul>
+                            
+                            <h5 class="mt-4">Traditional Components:</h5>
+                            <ul>
+                                <li><strong>Judgment (彖):</strong> Overall meaning and advice</li>
+                                <li><strong>Image (象):</strong> Symbolic description and guidance</li>
+                                <li><strong>Line Texts:</strong> Specific meanings for each line position</li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-4 text-center">
+                            <div class="example-hexagram">
+                                <h6>Example: Hexagram 1</h6>
+                                <div class="hexagram-container mb-3">
+                                    <div class="hexagram-lines">
+                                        <div class="hexagram-line yang"></div>
+                                        <div class="hexagram-line yang"></div>
+                                        <div class="hexagram-line yang"></div>
+                                        <div class="hexagram-line yang"></div>
+                                        <div class="hexagram-line yang"></div>
+                                        <div class="hexagram-line yang"></div>
+                                    </div>
+                                </div>
+                                <p class="small">
+                                    <strong>乾 - The Creative</strong><br>
+                                    Upper: Heaven ☰<br>
+                                    Lower: Heaven ☰
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Divination Process -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i data-feather="shuffle" class="me-2"></i>
+                        Traditional Divination
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <h5>Ancient Methods:</h5>
+                    <p><strong>Yarrow Stalk Method:</strong> The original method using 50 yarrow stalks in a complex counting process.</p>
+                    <p><strong>Coin Method:</strong> A simpler approach using three coins, tossed six times to build the hexagram from bottom to top.</p>
+                    
+                    <h5 class="mt-4">Our Digital Approach:</h5>
+                    <p>
+                        Our application simulates the traditional coin method, where three coins are tossed for each line:
+                    </p>
+                    <ul class="small">
+                        <li>6 points (3 tails) = Old Yin ⚋ (changing line)</li>
+                        <li>7 points (2 tails, 1 head) = Young Yang ⚊</li>
+                        <li>8 points (1 tail, 2 heads) = Young Yin ⚋</li>
+                        <li>9 points (3 heads) = Old Yang ⚊ (changing line)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0">
+                        <i data-feather="zap" class="me-2"></i>
+                        Grok AI Enhancement
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <h5>Modern Interpretation:</h5>
+                    <p>
+                        Our xAI Grok system combines traditional I Ching wisdom with modern understanding to provide:
+                    </p>
+                    <ul>
+                        <li>Personalized interpretations based on your specific question</li>
+                        <li>Contemporary language while respecting ancient wisdom</li>
+                        <li>Practical guidance for modern life situations</li>
+                        <li>Analysis of changing lines and transformations</li>
+                    </ul>
+                    
+                    <h5 class="mt-4">Respectful Integration:</h5>
+                    <p class="small text-muted">
+                        We honor the profound tradition of the I Ching while making its wisdom accessible 
+                        to contemporary seekers. Grok AI serves as a bridge between ancient knowledge and modern understanding.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Philosophical Background -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white text-center">
+                    <h3 class="mb-0">
+                        <i data-feather="compass" class="me-2"></i>
+                        Philosophical Foundations
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h5 class="text-primary">Change as Constant</h5>
+                            <p class="small">
+                                The I Ching teaches that change is the only constant in the universe. 
+                                By understanding the patterns of change, we can flow with life rather than resist it.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5 class="text-success">Balance and Harmony</h5>
+                            <p class="small">
+                                True wisdom comes from finding balance between opposing forces. 
+                                The interplay of yin and yang creates harmony in all aspects of life.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5 class="text-info">Timing and Action</h5>
+                            <p class="small">
+                                The I Ching emphasizes the importance of right timing and appropriate action. 
+                                Knowing when to act and when to wait is essential wisdom.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <blockquote class="blockquote text-center">
+                        <p class="mb-0">
+                            <em>"The I Ching does not offer itself with proofs and results; 
+                            it does not vaunt itself, nor is it easy to approach. Like a part of nature, 
+                            it waits until it is discovered."</em>
+                        </p>
+                        <footer class="blockquote-footer mt-2">Carl Jung</footer>
+                    </blockquote>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Use -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body p-5 text-center">
+                    <h3 class="mb-4">
+                        <i data-feather="help-circle" class="me-2"></i>
+                        How to Approach the I Ching
+                    </h3>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <i data-feather="heart" class="text-danger" style="width: 2rem; height: 2rem;"></i>
+                            </div>
+                            <h5>With Respect</h5>
+                            <p class="small text-muted">
+                                Approach with sincerity and genuine desire for insight, not mere curiosity.
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <i data-feather="eye" class="text-primary" style="width: 2rem; height: 2rem;"></i>
+                            </div>
+                            <h5>With Openness</h5>
+                            <p class="small text-muted">
+                                Be open to unexpected answers and perspectives that challenge your assumptions.
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <i data-feather="clock" class="text-success" style="width: 2rem; height: 2rem;"></i>
+                            </div>
+                            <h5>With Patience</h5>
+                            <p class="small text-muted">
+                                Allow time for reflection and contemplation of the wisdom received.
+                            </p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <i data-feather="target" class="text-warning" style="width: 2rem; height: 2rem;"></i>
+                            </div>
+                            <h5>With Practice</h5>
+                            <p class="small text-muted">
+                                Regular consultation deepens understanding and develops intuitive connection.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <h3 class="mb-3">Ready to Begin Your Journey?</h3>
+                    <p class="text-muted mb-4">
+                        The I Ching awaits your questions with ancient wisdom and modern insight.
+                    </p>
+                    <a href="{{ url_for('divination') }}" class="btn btn-primary btn-lg px-5">
+                        <i data-feather="compass" class="me-2"></i>
+                        Start Your Divination
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

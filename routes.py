@@ -1,0 +1,101 @@
+from flask import render_template, request, jsonify, session
+from app import app, db
+from models import DivinationSession
+from iching_service import IChingService
+from openai_service import OpenAIService
+import uuid
+import logging
+
+iching = IChingService()
+openai_service = OpenAIService()
+
+@app.route('/')
+def index():
+    """Main landing page"""
+    return render_template('index.html')
+
+@app.route('/divination', methods=['GET', 'POST'])
+def divination():
+    """Handle divination requests"""
+    if request.method == 'POST':
+        try:
+            question = request.form.get('question', '').strip()
+            if not question:
+                return jsonify({'error': 'Please provide a question for your divination.'}), 400
+            
+            # Generate session ID if not exists
+            if 'session_id' not in session:
+                session['session_id'] = str(uuid.uuid4())
+            
+            # Generate hexagram
+            hexagram_result = iching.generate_hexagram()
+            primary_hexagram = hexagram_result['primary']
+            moving_lines = hexagram_result['moving_lines']
+            related_hexagram = hexagram_result['related']
+            
+            # Get LLM interpretation
+            interpretation = openai_service.get_interpretation(
+                question, primary_hexagram, moving_lines, related_hexagram
+            )
+            
+            # Save to database
+            divination_session = DivinationSession(
+                question=question,
+                hexagram_number=primary_hexagram['number'],
+                moving_lines=''.join(map(str, moving_lines)),
+                related_hexagram_number=related_hexagram['number'] if related_hexagram else None,
+                interpretation=interpretation,
+                session_id=session['session_id']
+            )
+            db.session.add(divination_session)
+            db.session.commit()
+            
+            return render_template('divination.html', 
+                                 question=question,
+                                 primary_hexagram=primary_hexagram,
+                                 moving_lines=moving_lines,
+                                 related_hexagram=related_hexagram,
+                                 interpretation=interpretation)
+                                 
+        except Exception as e:
+            logging.error(f"Error in divination: {str(e)}")
+            return render_template('divination.html', 
+                                 error="An error occurred during divination. Please try again.")
+    
+    return render_template('divination.html')
+
+@app.route('/about')
+def about():
+    """About the I Ching page"""
+    return render_template('about.html')
+
+@app.route('/api/history')
+def get_history():
+    """Get divination history for current session"""
+    if 'session_id' not in session:
+        return jsonify([])
+    
+    sessions = DivinationSession.query.filter_by(
+        session_id=session['session_id']
+    ).order_by(DivinationSession.timestamp.desc()).limit(10).all()
+    
+    history = []
+    for s in sessions:
+        history.append({
+            'id': s.id,
+            'question': s.question,
+            'hexagram_number': s.hexagram_number,
+            'hexagram_name': iching.get_hexagram_by_number(s.hexagram_number)['name_english'],
+            'timestamp': s.timestamp.strftime('%Y-%m-%d %H:%M:%S')
+        })
+    
+    return jsonify(history)
+
+@app.route('/api/hexagram/<int:number>')
+def get_hexagram_info(number):
+    """Get hexagram information by number"""
+    try:
+        hexagram = iching.get_hexagram_by_number(number)
+        return jsonify(hexagram)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404

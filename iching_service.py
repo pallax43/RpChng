@@ -1,0 +1,109 @@
+import json
+import random
+import os
+from typing import Dict, List, Optional
+
+class IChingService:
+    def __init__(self):
+        self.hexagrams = self._load_hexagrams()
+    
+    def _load_hexagrams(self) -> Dict:
+        """Load hexagram data from JSON file"""
+        json_path = os.path.join(os.path.dirname(__file__), 'data', 'hexagrams.json')
+        with open(json_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    
+    def generate_hexagram(self) -> Dict:
+        """Generate a hexagram using coin toss simulation"""
+        lines = []
+        moving_lines = []
+        
+        # Generate 6 lines (bottom to top)
+        for i in range(6):
+            # Three coin tosses per line
+            tosses = [random.choice([2, 3]) for _ in range(3)]  # 2=tails, 3=heads
+            total = sum(tosses)
+            
+            if total == 6:  # Three tails - Old Yin (changing)
+                lines.append(0)  # Yin line
+                moving_lines.append(1)  # This line changes
+            elif total == 7:  # Two tails, one head - Young Yang
+                lines.append(1)  # Yang line
+                moving_lines.append(0)  # No change
+            elif total == 8:  # One tail, two heads - Young Yin
+                lines.append(0)  # Yin line
+                moving_lines.append(0)  # No change
+            elif total == 9:  # Three heads - Old Yang (changing)
+                lines.append(1)  # Yang line
+                moving_lines.append(1)  # This line changes
+        
+        # Convert lines to hexagram number
+        primary_number = self._lines_to_number(lines)
+        primary_hexagram = self.get_hexagram_by_number(primary_number)
+        
+        # Calculate related hexagram if there are moving lines
+        related_hexagram = None
+        if any(moving_lines):
+            related_lines = lines.copy()
+            for i, moving in enumerate(moving_lines):
+                if moving:
+                    related_lines[i] = 1 - related_lines[i]  # Flip the line
+            
+            related_number = self._lines_to_number(related_lines)
+            related_hexagram = self.get_hexagram_by_number(related_number)
+        
+        return {
+            'primary': primary_hexagram,
+            'moving_lines': moving_lines,
+            'related': related_hexagram
+        }
+    
+    def _lines_to_number(self, lines: List[int]) -> int:
+        """Convert array of lines to hexagram number (1-64)"""
+        # Lines are stored bottom to top, but we need to calculate top to bottom
+        binary_str = ''.join(str(line) for line in reversed(lines))
+        binary_value = int(binary_str, 2)
+        return binary_value + 1  # Hexagrams are numbered 1-64
+    
+    def get_hexagram_by_number(self, number: int) -> Dict:
+        """Get hexagram data by number"""
+        if number < 1 or number > 64:
+            raise ValueError(f"Hexagram number must be between 1 and 64, got {number}")
+        
+        hex_data = self.hexagrams[str(number)]
+        
+        # Convert lines string to visual representation
+        lines_visual = []
+        for line in hex_data['lines']:
+            if line == '1':  # Yang line
+                lines_visual.append('━━━━━━')
+            else:  # Yin line
+                lines_visual.append('━━ ━━')
+        
+        return {
+            'number': number,
+            'name_chinese': hex_data['name_chinese'],
+            'name_english': hex_data['name_english'],
+            'lines': hex_data['lines'],
+            'lines_visual': lines_visual,
+            'upper_trigram': hex_data['upper_trigram'],
+            'lower_trigram': hex_data['lower_trigram'],
+            'judgment': hex_data['judgment'],
+            'image': hex_data['image'],
+            'line_texts': hex_data['line_texts']
+        }
+    
+    def get_trigram_info(self, trigram_lines: str) -> Dict:
+        """Get trigram information"""
+        trigram_map = {
+            '111': {'name': 'Qian', 'element': 'Heaven', 'attribute': 'Creative'},
+            '000': {'name': 'Kun', 'element': 'Earth', 'attribute': 'Receptive'},
+            '100': {'name': 'Zhen', 'element': 'Thunder', 'attribute': 'Arousing'},
+            '010': {'name': 'Kan', 'element': 'Water', 'attribute': 'Abysmal'},
+            '001': {'name': 'Gen', 'element': 'Mountain', 'attribute': 'Keeping Still'},
+            '011': {'name': 'Xun', 'element': 'Wind', 'attribute': 'Gentle'},
+            '101': {'name': 'Li', 'element': 'Fire', 'attribute': 'Clinging'},
+            '110': {'name': 'Dui', 'element': 'Lake', 'attribute': 'Joyous'}
+        }
+        
+        return trigram_map.get(trigram_lines, {'name': 'Unknown', 'element': 'Unknown', 'attribute': 'Unknown'})

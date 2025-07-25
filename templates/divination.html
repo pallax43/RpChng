@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}I Ching Divination - Ask Your Question{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    {% if not question %}
+    <!-- Question Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0">
+                        <i data-feather="help-circle" class="me-2"></i>
+                        Ask Your Question
+                    </h2>
+                    <p class="mb-0 mt-2 opacity-75">
+                        Formulate a thoughtful question for the I Ching Oracle
+                    </p>
+                </div>
+                <div class="card-body p-5">
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        <i data-feather="alert-circle" class="me-2"></i>
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" id="divinationForm">
+                        <div class="mb-4">
+                            <label for="question" class="form-label fw-semibold">Your Question</label>
+                            <textarea 
+                                class="form-control form-control-lg" 
+                                id="question" 
+                                name="question" 
+                                rows="4" 
+                                placeholder="Enter your question here... Be specific and thoughtful. The I Ching responds best to questions about your inner state, decisions, or situations rather than yes/no questions."
+                                required
+                            ></textarea>
+                            <div class="form-text">
+                                <i data-feather="info" class="me-1"></i>
+                                Examples: "What should I consider about my career change?" or "How can I improve my relationship with..."
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i data-feather="search" class="me-2"></i>
+                                Cast the Hexagram
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Tips Card -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i data-feather="lightbulb" class="me-2 text-warning"></i>
+                        Tips for Better Divination
+                    </h6>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-1">• Focus on your inner state and approach, not external outcomes</li>
+                        <li class="mb-1">• Ask about what you can learn or how you can grow</li>
+                        <li class="mb-1">• Frame questions positively rather than asking what to avoid</li>
+                        <li>• Be open to unexpected perspectives and insights</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- Divination Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-5">
+                <h1 class="display-6 mb-3">Your I Ching Reading</h1>
+                <div class="bg-light rounded-3 p-3 d-inline-block">
+                    <strong>Your Question:</strong> <em>"{{ question }}"</em>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Primary Hexagram -->
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        <i data-feather="hexagon" class="me-2"></i>
+                        Primary Hexagram
+                    </h4>
+                </div>
+                <div class="card-body text-center p-4">
+                    <div class="hexagram-display mb-4">
+                        <div class="hexagram-container">
+                            <div class="hexagram-lines">
+                                {% for line_visual in primary_hexagram.lines_visual %}
+                                <div class="hexagram-line-display 
+                                    {% if moving_lines[loop.index0] %}moving{% endif %}
+                                    {% if '━━ ━━' in line_visual %}yin{% else %}yang{% endif %}">
+                                    <span class="line-symbol">{{ line_visual }}</span>
+                                    {% if moving_lines[loop.index0] %}
+                                    <span class="moving-indicator">●</span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-primary mb-2">{{ primary_hexagram.name_english }}</h3>
+                    <h5 class="text-muted mb-3">{{ primary_hexagram.name_chinese }}</h5>
+                    <p class="text-muted">Hexagram {{ primary_hexagram.number }}</p>
+                    
+                    <div class="row text-start">
+                        <div class="col-6">
+                            <small class="text-muted">Upper Trigram:</small><br>
+                            <strong>{{ primary_hexagram.upper_trigram }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Lower Trigram:</small><br>
+                            <strong>{{ primary_hexagram.lower_trigram }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Hexagram (if moving lines exist) -->
+        {% if related_hexagram %}
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-success text-white text-center">
+                    <h4 class="mb-0">
+                        <i data-feather="arrow-right" class="me-2"></i>
+                        Related Hexagram
+                    </h4>
+                </div>
+                <div class="card-body text-center p-4">
+                    <div class="hexagram-display mb-4">
+                        <div class="hexagram-container">
+                            <div class="hexagram-lines">
+                                {% for line_visual in related_hexagram.lines_visual %}
+                                <div class="hexagram-line-display 
+                                    {% if '━━ ━━' in line_visual %}yin{% else %}yang{% endif %}">
+                                    <span class="line-symbol">{{ line_visual }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-success mb-2">{{ related_hexagram.name_english }}</h3>
+                    <h5 class="text-muted mb-3">{{ related_hexagram.name_chinese }}</h5>
+                    <p class="text-muted">Hexagram {{ related_hexagram.number }}</p>
+                    
+                    <div class="row text-start">
+                        <div class="col-6">
+                            <small class="text-muted">Upper Trigram:</small><br>
+                            <strong>{{ related_hexagram.upper_trigram }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Lower Trigram:</small><br>
+                            <strong>{{ related_hexagram.lower_trigram }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Moving Lines Info -->
+    {% if any(moving_lines) %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h6 class="alert-heading">
+                    <i data-feather="activity" class="me-2"></i>
+                    Moving Lines Detected
+                </h6>
+                <p class="mb-0">
+                    Lines {{ moving_lines|select|list|length }} are changing, creating a transformation from 
+                    <strong>{{ primary_hexagram.name_english }}</strong> to 
+                    <strong>{{ related_hexagram.name_english }}</strong>. 
+                    This indicates a dynamic situation with potential for change and growth.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Interpretation -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h4 class="mb-0">
+                        <i data-feather="zap" class="me-2"></i>
+                        Grok AI Interpretation
+                    </h4>
+                    <small class="opacity-75">Personalized guidance powered by xAI</small>
+                </div>
+                <div class="card-body p-4">
+                    <div class="interpretation-content">
+                        {{ interpretation|safe|replace('\n', '<br>')|replace('**', '<strong>')|replace('**', '</strong>') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Traditional Wisdom -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 bg-light">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i data-feather="book" class="me-2"></i>
+                        Traditional Judgment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ primary_hexagram.judgment }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100 border-0 bg-light">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i data-feather="image" class="me-2"></i>
+                        Traditional Image
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ primary_hexagram.image }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('divination') }}" class="btn btn-primary btn-lg">
+                    <i data-feather="refresh-cw" class="me-2"></i>
+                    Ask Another Question
+                </a>
+                <button class="btn btn-outline-secondary btn-lg" onclick="window.print()">
+                    <i data-feather="printer" class="me-2"></i>
+                    Print Reading
+                </button>
+                <button class="btn btn-outline-info btn-lg" onclick="showHistory()">
+                    <i data-feather="clock" class="me-2"></i>
+                    View History
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+                <div class="hexagram-loading mb-4">
+                    <div class="hexagram-lines">
+                        <div class="hexagram-line yang loading-line"></div>
+                        <div class="hexagram-line yin loading-line"></div>
+                        <div class="hexagram-line yang loading-line"></div>
+                        <div class="hexagram-line yin loading-line"></div>
+                        <div class="hexagram-line yang loading-line"></div>
+                        <div class="hexagram-line yin loading-line"></div>
+                    </div>
+                </div>
+                <h5>Casting Your Hexagram...</h5>
+                <p class="text-muted mb-0">The ancient wisdom is consulting with modern AI to provide your interpretation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('divinationForm')?.addEventListener('submit', function(e) {
+    // Show loading modal
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+});
+</script>
+{% endblock %}
