@@ -175,7 +175,7 @@
     </div>
 
     <!-- Moving Lines Info -->
-    {% if any(moving_lines) %}
+    {% if related_hexagram %}
     <div class="row mt-4">
         <div class="col-12">
             <div class="alert alert-info">
@@ -184,7 +184,7 @@
                     Moving Lines Detected
                 </h6>
                 <p class="mb-0">
-                    Lines {{ moving_lines|select|list|length }} are changing, creating a transformation from 
+                    Moving lines are creating a transformation from 
                     <strong>{{ primary_hexagram.name_english }}</strong> to 
                     <strong>{{ related_hexagram.name_english }}</strong>. 
                     This indicates a dynamic situation with potential for change and growth.

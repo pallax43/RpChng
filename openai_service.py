@@ -70,7 +70,7 @@ class OpenAIService:
         """Build the prompt for OpenAI interpretation"""
         
         moving_lines_text = ""
-        if any(moving_lines):
+        if sum(moving_lines) > 0:
             moving_positions = [i+1 for i, moving in enumerate(moving_lines) if moving]
             moving_lines_text = f"\n\nMoving Lines: Lines {', '.join(map(str, moving_positions))} are changing."
             if related_hexagram:
@@ -112,7 +112,7 @@ Structure your response with clear sections and make it personally relevant to t
         interpretation += f"**Traditional Judgment:** {primary_hexagram['judgment']}\n\n"
         interpretation += f"**Traditional Image:** {primary_hexagram['image']}\n\n"
         
-        if any(moving_lines):
+        if sum(moving_lines) > 0:
             moving_positions = [i+1 for i, moving in enumerate(moving_lines) if moving]
             interpretation += f"**Moving Lines:** Lines {', '.join(map(str, moving_positions))} are changing, "
             if related_hexagram:

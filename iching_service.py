@@ -43,7 +43,7 @@ class IChingService:
         
         # Calculate related hexagram if there are moving lines
         related_hexagram = None
-        if any(moving_lines):
+        if sum(moving_lines) > 0:
             related_lines = lines.copy()
             for i, moving in enumerate(moving_lines):
                 if moving:
