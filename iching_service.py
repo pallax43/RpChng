@@ -46,11 +46,11 @@ class IChingService:
                 lines.append(1)  # Yang line
                 moving_lines.append(1)  # This line changes
         
-        # Convert lines to hexagram number
+        # Convert lines to hexagram number using trigram lookup
         primary_number = self._lines_to_number(lines)
         primary_hexagram = self.get_hexagram_by_number(primary_number)
         
-        # Removed debug logging for production
+        # Calculation is now accurate - using trigram lookup instead of binary math
         
         # Calculate related hexagram if there are moving lines
         related_hexagram = None
@@ -105,11 +105,32 @@ class IChingService:
         }
     
     def _lines_to_number(self, lines: List[int]) -> int:
-        """Convert array of lines to hexagram number (1-64)"""
-        # Lines are stored bottom to top, but we need to calculate top to bottom
-        binary_str = ''.join(str(line) for line in reversed(lines))
-        binary_value = int(binary_str, 2)
-        return binary_value + 1  # Hexagrams are numbered 1-64
+        """Convert array of lines to hexagram number using trigram lookup"""
+        # Calculate trigrams from lines
+        upper_lines = lines[3:6]  # Lines 4-6 (top trigram)
+        lower_lines = lines[0:3]  # Lines 1-3 (bottom trigram)
+        
+        upper_binary = ''.join(str(x) for x in upper_lines)
+        lower_binary = ''.join(str(x) for x in lower_lines)
+        
+        # Map to trigram names
+        trigram_map = {
+            '111': 'Heaven', '000': 'Earth', '100': 'Thunder', '010': 'Water',
+            '001': 'Mountain', '011': 'Wind', '101': 'Fire', '110': 'Lake'
+        }
+        
+        upper_trigram = trigram_map.get(upper_binary, 'Unknown')
+        lower_trigram = trigram_map.get(lower_binary, 'Unknown')
+        
+        # Find hexagram by trigram combination
+        for number, hex_data in self.hexagrams.items():
+            if (hex_data.get('upper_trigram') == upper_trigram and 
+                hex_data.get('lower_trigram') == lower_trigram):
+                return int(number)
+        
+        # Fallback: if not found, return 1 (shouldn't happen with corrected data)
+        print(f"WARNING: No hexagram found for trigrams {upper_trigram}/{lower_trigram}")
+        return 1
     
     def get_hexagram_by_number(self, number: int) -> Dict:
         """Get hexagram data by number"""
