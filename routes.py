@@ -105,3 +105,8 @@ def get_hexagram_info(number):
 def debug():
     """Debug page for testing functionality"""
     return render_template('debug.html')
+
+@app.route('/mobile-debug')
+def mobile_debug():
+    """Mobile-friendly debug page for navigation testing"""
+    return render_template('mobile_debug.html')
