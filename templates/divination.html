@@ -50,22 +50,7 @@
                             </button>
                         </div>
                         
-                        <script>
-                        // Add form submission debugging
-                        document.getElementById('divinationForm').addEventListener('submit', function(e) {
-                            console.log('Form submission started at:', new Date().toLocaleTimeString());
-                            console.log('Question value:', document.getElementById('question').value);
-                            
-                            const submitBtn = document.getElementById('submitBtn');
-                            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Casting...';
-                            submitBtn.disabled = true;
-                            
-                            // Set a timeout to log if submission takes too long
-                            setTimeout(() => {
-                                console.log('Form submission taking longer than 5 seconds...');
-                            }, 5000);
-                        });
-                        </script>
+
                     </form>
                 </div>
             </div>
@@ -297,18 +282,39 @@ document.getElementById('divinationForm')?.addEventListener('submit', function(e
     console.log('Form submission started at:', new Date().toLocaleTimeString());
     console.log('Question value:', this.question.value);
     
-    // Show loading modal
-    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
-    loadingModal.show();
+    // Disable submit button to prevent double submission
+    const submitBtn = document.getElementById('submitBtn') || this.querySelector('button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Consulting the Oracle...';
+    }
     
-    // Debug logging for form submission tracking
+    // Show loading modal with short delay
     setTimeout(() => {
-        console.log('Form submission taking longer than 5 seconds...');
-    }, 5000);
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+    }, 100);
     
-    // The form will submit normally and reload the page
-    // The modal will be hidden automatically when the page reloads
-    return true; // Allow normal form submission
+    // Set a reasonable timeout to detect hanging
+    const timeoutId = setTimeout(() => {
+        console.log('Form submission taking longer than 10 seconds - possible hang');
+        alert('The divination is taking longer than expected. Please try refreshing the page.');
+    }, 10000);
+    
+    // Allow normal form submission
+    return true;
+});
+
+// Add debugging for page load completion  
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page fully loaded at:', new Date().toLocaleTimeString());
+    
+    // Ensure submit button is re-enabled if page loads with form
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-feather="search" class="me-2"></i>Cast the Hexagram';
+    }
 });
 </script>
 {% endblock %}
