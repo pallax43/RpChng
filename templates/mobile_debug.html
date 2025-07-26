@@ -65,6 +65,41 @@
             </div>
         </div>
         
+        <!-- In-Debug Divination Form -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <h5>Debug Divination Test</h5>
+                <div class="alert alert-info">
+                    <strong>Test divination directly in debug mode:</strong> This form stays on the debug page.
+                </div>
+                <form id="debugDivinationForm" method="POST" action="/divination">
+                    <div class="mb-3">
+                        <label for="debugQuestion" class="form-label">Your Question:</label>
+                        <input type="text" class="form-control" id="debugQuestion" name="question" 
+                               placeholder="Ask your question here..." required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="debugSubmitBtn">
+                            <i data-feather="compass" class="me-1"></i>
+                            Cast Divination (Debug Mode)
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Divination Results Area -->
+                <div id="divinationResults" class="mt-4" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6>Divination Results</h6>
+                        </div>
+                        <div class="card-body" id="resultsContent">
+                            <!-- Results will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Test Buttons -->
         <div class="row mt-4">
             <div class="col-12">
@@ -162,6 +197,65 @@
             feather.replace();
             log('Feather icons initialized');
             
+            // Handle debug divination form
+            const debugForm = document.getElementById('debugDivinationForm');
+            const resultsDiv = document.getElementById('divinationResults');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            debugForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const question = document.getElementById('debugQuestion').value;
+                log(`🎯 Starting debug divination for: "${question}"`);
+                
+                const submitBtn = document.getElementById('debugSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+                
+                const startTime = Date.now();
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('question', question);
+                
+                fetch('/divination', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.text())
+                .then(html => {
+                    const elapsed = Date.now() - startTime;
+                    log(`✅ Divination completed in ${(elapsed/1000).toFixed(2)}s`);
+                    
+                    // Extract result content from the response
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const mainContent = doc.querySelector('main') || doc.querySelector('.container');
+                    
+                    if (mainContent) {
+                        resultsContent.innerHTML = mainContent.innerHTML;
+                        resultsDiv.style.display = 'block';
+                        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+                        log('📊 Results displayed in debug interface');
+                    } else {
+                        resultsContent.innerHTML = '<div class="alert alert-warning">Results received but could not parse content</div>';
+                        resultsDiv.style.display = 'block';
+                        log('⚠️ Results parsing failed');
+                    }
+                })
+                .catch(error => {
+                    const elapsed = Date.now() - startTime;
+                    log(`❌ Divination failed after ${(elapsed/1000).toFixed(2)}s: ${error.message}`);
+                    resultsContent.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+                    resultsDiv.style.display = 'block';
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i data-feather="compass" class="me-1"></i>Cast Divination (Debug Mode)';
+                    feather.replace(); // Re-initialize icons
+                });
+            });
+            
             // Test navigation links
             const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
             log(`Found ${navLinks.length} navigation links`);
@@ -193,7 +287,7 @@
                 <strong>Mobile:</strong> ${window.innerWidth <= 768}
             `;
             
-            log('Debug setup complete');
+            log('Debug setup complete - divination form ready');
         });
     </script>
 </body>
