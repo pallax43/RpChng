@@ -115,14 +115,14 @@
                     <div class="hexagram-display mb-4">
                         <div class="hexagram-container">
                             <div class="hexagram-lines">
-                                {% for line in primary_hexagram.generated_lines %}
+                                {% for line in primary_hexagram.generated_lines|reverse %}
                                 <div class="hexagram-line-display 
-                                    {% if moving_lines[loop.index0] %}moving{% endif %}
+                                    {% if moving_lines[5 - loop.index0] %}moving{% endif %}
                                     {% if line == 0 %}yin{% else %}yang{% endif %}">
                                     <span class="line-symbol">
                                         {% if line == 1 %}━━━━━━{% else %}━━ ━━{% endif %}
                                     </span>
-                                    {% if moving_lines[loop.index0] %}
+                                    {% if moving_lines[5 - loop.index0] %}
                                     <span class="moving-indicator">●</span>
                                     {% endif %}
                                 </div>
@@ -154,7 +154,7 @@
                     <div class="hexagram-display mb-4">
                         <div class="hexagram-container">
                             <div class="hexagram-lines">
-                                {% for line in related_hexagram.generated_lines %}
+                                {% for line in related_hexagram.generated_lines|reverse %}
                                 <div class="hexagram-line-display 
                                     {% if line == 0 %}yin{% else %}yang{% endif %}">
                                     <span class="line-symbol">

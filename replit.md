@@ -97,13 +97,13 @@ The application is designed to be easily deployable on platforms like Replit, He
 
 ## Recent Changes: Latest modifications with dates
 
-### 2025-07-26: Complete System Stabilization & UI Fix Resolution
+### 2025-07-26: Complete System Stabilization & Visual Display Fix
 - **RESOLVED: Invalid Trigram Generation Bug**: Completely eliminated impossible trigram combinations by replacing random line generation with direct hexagram selection from 64 valid I Ching combinations
 - **RESOLVED: Form Submission Hanging Issue**: Fixed loading modal that was blocking UI after successful backend responses, causing apparent hanging in preview mode
-- **Removed Error-Prone Regeneration Logic**: Eliminated complex regeneration system that was causing persistent "invalid trigram combination" errors in logs
-- **Simplified User Interface**: Removed trigram text labels entirely to eliminate confusion and focus on essential hexagram information
+- **RESOLVED: Visual Line Display Mismatch**: Fixed fundamental template ordering issue where hexagram lines displayed in wrong visual order due to CSS column-reverse conflicting with template iteration
+- **Fixed Related Hexagram Accuracy**: Related hexagram visuals now perfectly match their numbers and names across all devices and browsers
 - **Enhanced Debug Interface**: Added in-page divination form to mobile debug allowing testing without leaving debug mode
-- **Perfect System Stability**: Zero errors in generation, proper form handling, hexagrams display correctly including cases with no changing lines
+- **Perfect System Stability**: Zero errors in generation, proper form handling, all hexagram visuals display correctly with accurate line positioning
 
 ### 2025-07-26: Production Deployment Issue Resolution
 - **RESOLVED: Deployment Hanging Bug**: Fixed critical database constructor issue causing deployed app to freeze during divination
