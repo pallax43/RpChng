@@ -55,7 +55,8 @@ class OpenAIService:
                     }
                 ],
                 max_tokens=1500,
-                temperature=0.7
+                temperature=0.7,
+                timeout=30  # Add 30 second timeout to prevent hanging
             )
             
             content = response.choices[0].message.content

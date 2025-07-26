@@ -34,10 +34,12 @@ def divination():
             moving_lines = hexagram_result['moving_lines']
             related_hexagram = hexagram_result['related']
             
-            # Get LLM interpretation
+            # Get LLM interpretation with timeout protection
+            logging.info(f"Starting interpretation for question: {question[:50]}...")
             interpretation = openai_service.get_interpretation(
                 question, primary_hexagram, moving_lines, related_hexagram
             )
+            logging.info("Interpretation completed successfully")
             
             # Save to database
             divination_session = DivinationSession(
