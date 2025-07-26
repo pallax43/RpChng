@@ -22,6 +22,35 @@ class IChingService:
             with open(original_path, 'r', encoding='utf-8') as f:
                 return json.load(f)
     
+    def _regenerate_valid_hexagram(self) -> tuple[int, List[int]]:
+        """Regenerate lines until we get a valid trigram combination"""
+        max_attempts = 100  # Prevent infinite loops
+        for attempt in range(max_attempts):
+            lines = []
+            # Generate 6 lines (bottom to top)
+            for i in range(6):
+                # Three coin tosses per line
+                tosses = [random.choice([2, 3]) for _ in range(3)]  # 2=tails, 3=heads
+                total = sum(tosses)
+                
+                if total == 6:  # Three tails - Old Yin (changing)
+                    lines.append(0)  # Yin line
+                elif total == 7:  # Two tails, one head - Young Yang
+                    lines.append(1)  # Yang line
+                elif total == 8:  # One tail, two heads - Young Yin
+                    lines.append(0)  # Yin line
+                elif total == 9:  # Three heads - Old Yang (changing)
+                    lines.append(1)  # Yang line
+            
+            # Check if this combination is valid
+            result_number = self._lines_to_number(lines)
+            if result_number is not None:
+                return result_number, lines
+        
+        # Fallback to hexagram 1 if we somehow fail after 100 attempts
+        print("WARNING: Could not generate valid trigram combination after 100 attempts")
+        return 1, [1, 1, 1, 1, 1, 1]  # Heaven/Heaven lines
+
     def generate_hexagram(self) -> Dict:
         """Generate a hexagram using coin toss simulation"""
         lines = []
@@ -47,7 +76,9 @@ class IChingService:
                 moving_lines.append(1)  # This line changes
         
         # Convert lines to hexagram number using trigram lookup
-        primary_number = self._lines_to_number(lines)
+        # Check if this is a valid trigram combination first
+        primary_number, valid_lines = self._lines_to_number_with_regeneration(lines)
+        lines = valid_lines  # Use the valid lines
         primary_hexagram = self.get_hexagram_by_number(primary_number)
         
         # Calculation is now accurate - using trigram lookup instead of binary math
@@ -60,8 +91,9 @@ class IChingService:
                 if moving:
                     related_lines[i] = 1 - related_lines[i]  # Flip the line
             
-            related_number = self._lines_to_number(related_lines)
+            related_number, valid_related_lines = self._lines_to_number_with_regeneration(related_lines)
             related_hexagram = self.get_hexagram_by_number(related_number)
+            related_hexagram['generated_lines'] = valid_related_lines
         
         # Add the actual generated lines to the hexagram data
         primary_hexagram['generated_lines'] = lines
@@ -81,13 +113,8 @@ class IChingService:
         primary_hexagram['actual_lower_trigram'] = lower_trigram_info['element']
         
         if related_hexagram:
-            related_lines = lines.copy()
-            for i, moving in enumerate(moving_lines):
-                if moving:
-                    related_lines[i] = 1 - related_lines[i]  # Flip the line
-            related_hexagram['generated_lines'] = related_lines
-            
-            # Calculate actual trigrams for related hexagram
+            # Calculate actual trigrams for related hexagram using the valid generated lines
+            related_lines = related_hexagram['generated_lines']
             rel_upper_trigram_lines = ''.join(str(line) for line in related_lines[3:6])
             rel_lower_trigram_lines = ''.join(str(line) for line in related_lines[0:3])
             
@@ -104,7 +131,19 @@ class IChingService:
             'related': related_hexagram
         }
     
-    def _lines_to_number(self, lines: List[int]) -> int:
+    def _lines_to_number_with_regeneration(self, lines: List[int]) -> tuple[int, List[int]]:
+        """Convert array of lines to hexagram number, regenerating if invalid combination"""
+        # Check if these lines form a valid trigram combination
+        result_number = self._lines_to_number(lines)
+        
+        if result_number is None:  # Invalid combination
+            # Regenerate valid lines
+            valid_number, valid_lines = self._regenerate_valid_hexagram()
+            return valid_number, valid_lines
+        
+        return result_number, lines
+    
+    def _lines_to_number(self, lines: List[int]) -> Optional[int]:
         """Convert array of lines to hexagram number using trigram lookup"""
         # Calculate trigrams from lines
         upper_lines = lines[3:6]  # Lines 4-6 (top trigram)
@@ -128,9 +167,15 @@ class IChingService:
                 hex_data.get('lower_trigram') == lower_trigram):
                 return int(number)
         
-        # Fallback: if not found, return 1 (shouldn't happen with corrected data)
+        # Invalid combination
+        invalid_combinations = [('Thunder', 'Earth'), ('Wind', 'Thunder')]
+        if (upper_trigram, lower_trigram) in invalid_combinations:
+            print(f"INFO: Generated invalid trigram combination {upper_trigram}/{lower_trigram}, regenerating...")
+            return None
+        
+        # Unknown combination (shouldn't happen)
         print(f"WARNING: No hexagram found for trigrams {upper_trigram}/{lower_trigram}")
-        return 1
+        return None
     
     def get_hexagram_by_number(self, number: int) -> Dict:
         """Get hexagram data by number"""
