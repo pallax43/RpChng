@@ -4,6 +4,9 @@ import logging
 from openai import OpenAI
 from typing import Dict, List, Optional
 
+# Testing mode - set to True to disable API calls for faster testing
+TESTING_MODE = True  # Temporarily enabled for fast preview testing
+
 class OpenAIService:
     def __init__(self):
         # Try xAI first, then fallback to OpenAI
@@ -34,6 +37,11 @@ class OpenAIService:
     def get_interpretation(self, question: str, primary_hexagram: Dict, 
                           moving_lines: List[int], related_hexagram: Optional[Dict] = None) -> str:
         """Generate personalized I Ching interpretation using OpenAI"""
+        
+        # If in testing mode, return quick fallback interpretation
+        if TESTING_MODE:
+            logging.info("TESTING_MODE enabled - using fallback interpretation")
+            return self._fallback_interpretation(primary_hexagram, moving_lines, related_hexagram)
         
         if not self.client or not self.model:
             return self._fallback_interpretation(primary_hexagram, moving_lines, related_hexagram)
@@ -109,7 +117,8 @@ Structure your response with clear sections and make it personally relevant to t
                                related_hexagram: Optional[Dict] = None) -> str:
         """Provide a basic interpretation when OpenAI is unavailable"""
         
-        interpretation = f"**{primary_hexagram['name_english']} ({primary_hexagram['name_chinese']})**\n\n"
+        chinese_name = primary_hexagram.get('name_chinese', '')
+        interpretation = f"**{primary_hexagram['name_english']} ({chinese_name})**\n\n"
         interpretation += f"**Traditional Judgment:** {primary_hexagram['judgment']}\n\n"
         interpretation += f"**Traditional Image:** {primary_hexagram['image']}\n\n"
         
