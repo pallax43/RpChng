@@ -278,42 +278,18 @@
 </div>
 
 <script>
-document.getElementById('divinationForm')?.addEventListener('submit', function(e) {
-    console.log('Form submission started at:', new Date().toLocaleTimeString());
-    console.log('Question value:', this.question.value);
-    
-    // Disable submit button to prevent double submission
-    const submitBtn = document.getElementById('submitBtn') || this.querySelector('button[type="submit"]');
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Consulting the Oracle...';
-    }
-    
-    // Show loading modal with short delay
-    setTimeout(() => {
-        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
-        loadingModal.show();
-    }, 100);
-    
-    // Set a reasonable timeout to detect hanging
-    const timeoutId = setTimeout(() => {
-        console.log('Form submission taking longer than 10 seconds - possible hang');
-        alert('The divination is taking longer than expected. Please try refreshing the page.');
-    }, 10000);
-    
-    // Allow normal form submission
-    return true;
-});
-
-// Add debugging for page load completion  
+// Minimal form handling - just visual feedback
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Page fully loaded at:', new Date().toLocaleTimeString());
-    
-    // Ensure submit button is re-enabled if page loads with form
-    const submitBtn = document.getElementById('submitBtn');
-    if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i data-feather="search" class="me-2"></i>Cast the Hexagram';
+    const form = document.getElementById('divinationForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Casting...';
+            }
+            // Let form submit normally without any modals or complex handling
+        });
     }
 });
 </script>
