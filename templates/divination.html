@@ -49,6 +49,23 @@
                                 Cast the Hexagram
                             </button>
                         </div>
+                        
+                        <script>
+                        // Add form submission debugging
+                        document.getElementById('divinationForm').addEventListener('submit', function(e) {
+                            console.log('Form submission started at:', new Date().toLocaleTimeString());
+                            console.log('Question value:', document.getElementById('question').value);
+                            
+                            const submitBtn = document.getElementById('submitBtn');
+                            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Casting...';
+                            submitBtn.disabled = true;
+                            
+                            // Set a timeout to log if submission takes too long
+                            setTimeout(() => {
+                                console.log('Form submission taking longer than 5 seconds...');
+                            }, 5000);
+                        });
+                        </script>
                     </form>
                 </div>
             </div>
