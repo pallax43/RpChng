@@ -294,9 +294,21 @@
 
 <script>
 document.getElementById('divinationForm')?.addEventListener('submit', function(e) {
+    console.log('Form submission started at:', new Date().toLocaleTimeString());
+    console.log('Question value:', this.question.value);
+    
     // Show loading modal
     const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
     loadingModal.show();
+    
+    // Debug logging for form submission tracking
+    setTimeout(() => {
+        console.log('Form submission taking longer than 5 seconds...');
+    }, 5000);
+    
+    // The form will submit normally and reload the page
+    // The modal will be hidden automatically when the page reloads
+    return true; // Allow normal form submission
 });
 </script>
 {% endblock %}
