@@ -42,16 +42,21 @@ def divination():
             logging.info("Interpretation completed successfully")
             
             # Save to database
-            divination_session = DivinationSession(
-                question=question,
-                hexagram_number=primary_hexagram['number'],
-                moving_lines=''.join(map(str, moving_lines)),
-                related_hexagram_number=related_hexagram['number'] if related_hexagram else None,
-                interpretation=interpretation,
-                session_id=session['session_id']
-            )
-            db.session.add(divination_session)
-            db.session.commit()
+            try:
+                divination_session = DivinationSession()
+                divination_session.question = question
+                divination_session.hexagram_number = primary_hexagram['number']
+                divination_session.moving_lines = ''.join(map(str, moving_lines))
+                divination_session.related_hexagram_number = related_hexagram['number'] if related_hexagram else None
+                divination_session.interpretation = interpretation
+                divination_session.session_id = session['session_id']
+                
+                db.session.add(divination_session)
+                db.session.commit()
+                logging.info(f"Saved divination session: {divination_session.id}")
+            except Exception as db_error:
+                logging.warning(f"Failed to save to database: {db_error}")
+                # Continue without database save - don't break the user experience
             
             return render_template('divination.html', 
                                  question=question,
