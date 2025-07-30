@@ -5,7 +5,7 @@ from openai import OpenAI
 from typing import Dict, List, Optional
 
 # Testing mode - set to True to disable API calls for faster testing
-TESTING_MODE = True  # Temporarily enabled for fast preview testing
+TESTING_MODE = False  # Disabled for production deployment
 
 class OpenAIService:
     def __init__(self):
